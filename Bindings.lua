@@ -4,6 +4,24 @@ local function IsInCombat()
     return InCombatLockdown and InCombatLockdown()
 end
 
+local function GetCVarCompat(name)
+    if C_CVar and C_CVar.GetCVar then
+        return C_CVar.GetCVar(name)
+    elseif GetCVar then
+        return GetCVar(name)
+    end
+    return nil
+end
+
+local function SetCVarCompat(name, value)
+    if C_CVar and C_CVar.SetCVar then
+        return pcall(C_CVar.SetCVar, name, tostring(value))
+    elseif SetCVar then
+        return pcall(SetCVar, name, tostring(value))
+    end
+    return false
+end
+
 -- 解绑某个命令上当前绑定的所有按键
 local function ClearCommandBindings(command)
     if not GetBindingKey or not SetBinding then
@@ -41,6 +59,8 @@ function KM:BackupBindings(force)
         timestamp = time and time() or 0,
         bindingSet = GetCurrentBindingSet and GetCurrentBindingSet() or 1,
         selfCastMod = GetModifiedClick and GetModifiedClick("SELFCAST") or nil,
+        pickupActionMod = GetModifiedClick and GetModifiedClick("PICKUPACTION") or nil,
+        lockActionBars = GetCVarCompat("lockActionBars"),
         commands = {},
     }
 
@@ -205,13 +225,22 @@ function KM:ApplyBindings()
     SetBinding("CTRL-MOUSEWHEELUP", "CAMERAZOOMIN")
     SetBinding("CTRL-MOUSEWHEELDOWN", "CAMERAZOOMOUT")
 
-    -- 5. 处理默认 Alt 自我施法冲突
+    -- 5. 处理默认 Alt 自我施法冲突 & 防止按住 Shift 误拖走动作条宏
     local clearedSelfCast = false
     if self:GetSetting("disableAltSelfCast") and GetModifiedClick and SetModifiedClick then
         if GetModifiedClick("SELFCAST") == "ALT" then
             SetModifiedClick("SELFCAST", "NONE")
             clearedSelfCast = true
         end
+    end
+
+    local lockedShiftDrag = false
+    if self:GetSetting("preventShiftDrag") then
+        SetCVarCompat("lockActionBars", "1")
+        if GetModifiedClick and SetModifiedClick and GetModifiedClick("PICKUPACTION") == "SHIFT" then
+            SetModifiedClick("PICKUPACTION", "NONE")
+        end
+        lockedShiftDrag = true
     end
 
     -- 6. 可选：迁移被占用的常用系统键（仅在命令当前无绑定且目标键不在矩阵内时执行）
@@ -241,6 +270,9 @@ function KM:ApplyBindings()
     )
     if clearedSelfCast then
         summary = summary .. "，已关闭默认 Alt 自我施法"
+    end
+    if lockedShiftDrag then
+        summary = summary .. "，已锁定动作条防 Shift 误拖"
     end
     if migratedCount > 0 then
         summary = summary .. string.format("，已迁移 %d 个系统快捷键", migratedCount)
@@ -291,9 +323,15 @@ function KM:RestoreBindings()
         restoredCommands = restoredCommands + 1
     end
 
-    -- 3. 恢复自我施法修饰键
+    -- 3. 恢复自我施法修饰键、防误拖设置与动作条锁定状态
     if backup.selfCastMod ~= nil and SetModifiedClick then
         SetModifiedClick("SELFCAST", backup.selfCastMod)
+    end
+    if backup.pickupActionMod ~= nil and SetModifiedClick then
+        SetModifiedClick("PICKUPACTION", backup.pickupActionMod)
+    end
+    if backup.lockActionBars ~= nil then
+        SetCVarCompat("lockActionBars", backup.lockActionBars)
     end
 
     local bindingSet = backup.bindingSet or (GetCurrentBindingSet and GetCurrentBindingSet() or 1)

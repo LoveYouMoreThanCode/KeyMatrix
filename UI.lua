@@ -171,7 +171,7 @@ local function BuildMainUI()
         return mainFrame
     end
 
-    local f = CreatePanel(UIParent, 740, 586, 0.96, "KeyMatrixMainFrame")
+    local f = CreatePanel(UIParent, 740, 604, 0.96, "KeyMatrixMainFrame")
     f:SetPoint("CENTER", UIParent, "CENTER", 0, 20)
     f:SetFrameStrata("DIALOG")
     f:SetMovable(true)
@@ -286,29 +286,52 @@ local function BuildMainUI()
     backupBadge:SetPoint("TOPRIGHT", actionCard, "TOPRIGHT", -12, -12)
 
     -- 设置项卡片
-    local optCard = CreatePanel(tab1, 716, 272, 0.85)
-    optCard:SetPoint("TOPLEFT", actionCard, "BOTTOMLEFT", 0, -10)
+    local optCard = CreatePanel(tab1, 716, 292, 0.85)
+    optCard:SetPoint("TOPLEFT", actionCard, "BOTTOMLEFT", 0, -8)
 
     local optTitle = optCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     optTitle:SetPoint("TOPLEFT", optCard, "TOPLEFT", 12, -10)
     optTitle:SetText("方案定制（修改后请点击上方「应用」生效）")
 
-    -- 列数选择
+    -- 列数选择 + 底部起始高度微调（避开经验条/声望条）
     local colLabel = optCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     colLabel:SetPoint("TOPLEFT", optCard, "TOPLEFT", 14, -36)
-    colLabel:SetText("左手快捷键列数：")
+    colLabel:SetText("左手列数：")
 
-    local col6Btn = CreateActionButton(optCard, "标准 6 列 (到 5/T/G/B · 21格)", 200, 24, function()
+    local col6Btn = CreateActionButton(optCard, "标准 6 列 (21格)", 135, 24, function()
         KM:SetSetting("columns", 6)
         KM:RefreshUI()
     end)
-    col6Btn:SetPoint("LEFT", colLabel, "RIGHT", 8, 0)
+    col6Btn:SetPoint("LEFT", colLabel, "RIGHT", 6, 0)
 
-    local col7Btn = CreateActionButton(optCard, "大手 7 列 (到 6/Y/H/N · 25格)", 200, 24, function()
+    local col7Btn = CreateActionButton(optCard, "大手 7 列 (25格)", 135, 24, function()
         KM:SetSetting("columns", 7)
         KM:RefreshUI()
     end)
     col7Btn:SetPoint("LEFT", col6Btn, "RIGHT", 8, 0)
+
+    local offsetLabel = optCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    offsetLabel:SetPoint("LEFT", col7Btn, "RIGHT", 22, 0)
+    offsetLabel:SetText("底边距(避经验条)：")
+
+    local offsetDownBtn = CreateActionButton(optCard, "-", 26, 22, function()
+        local cur = KM:GetSetting("baseOffsetY") or 44
+        KM:SetSetting("baseOffsetY", math.max(0, cur - 4))
+        KM:RefreshUI()
+    end)
+    offsetDownBtn:SetPoint("LEFT", offsetLabel, "RIGHT", 6, 0)
+
+    local offsetValFs = optCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    offsetValFs:SetPoint("LEFT", offsetDownBtn, "RIGHT", 6, 0)
+    offsetValFs:SetWidth(42)
+    offsetValFs:SetJustifyH("CENTER")
+
+    local offsetUpBtn = CreateActionButton(optCard, "+", 26, 22, function()
+        local cur = KM:GetSetting("baseOffsetY") or 44
+        KM:SetSetting("baseOffsetY", math.min(200, cur + 4))
+        KM:RefreshUI()
+    end)
+    offsetUpBtn:SetPoint("LEFT", offsetValFs, "RIGHT", 6, 0)
 
     -- 侧键录制行
     local sideLabel = optCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -404,6 +427,11 @@ local function BuildMainUI()
             tip = "仅当系统自我施法按键为 ALT 时将其设为 NONE，还原键位时会自动恢复。",
         },
         {
+            key = "preventShiftDrag",
+            label = "锁定动作条并禁用 Shift 拖出技能（防止战斗中按住 Shift 误拖丢宏）",
+            tip = "自动开启 lockActionBars 并将 PICKUPACTION 从 SHIFT 改为 NONE，一键还原时恢复原设置。",
+        },
+        {
             key = "migrateSystemKeys",
             label = "自动迁移被占用的系统单键（背包 B→I、人物 C→U、回复 R→BS、血条 V→F2、隐藏界面→Ctrl+Alt+Z）",
             tip = "不勾选则只解绑不代设新键；勾选后仅在对应系统功能当前无绑定时迁移到右侧闲置键。",
@@ -430,13 +458,13 @@ local function BuildMainUI()
                 end
             end
         )
-        cb:SetPoint("TOPLEFT", optCard, "TOPLEFT", 12, -96 - (idx - 1) * 24)
+        cb:SetPoint("TOPLEFT", optCard, "TOPLEFT", 12, -94 - (idx - 1) * 23)
         table.insert(checkboxes, cb)
     end
 
     -- 键位预览与规则说明区
-    local infoCard = CreatePanel(tab1, 716, 102, 0.78)
-    infoCard:SetPoint("TOPLEFT", optCard, "BOTTOMLEFT", 0, -10)
+    local infoCard = CreatePanel(tab1, 716, 98, 0.78)
+    infoCard:SetPoint("TOPLEFT", optCard, "BOTTOMLEFT", 0, -8)
 
     local infoTitle = infoCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     infoTitle:SetPoint("TOPLEFT", infoCard, "TOPLEFT", 12, -10)
@@ -794,6 +822,7 @@ local function BuildMainUI()
         backupBadge = backupBadge,
         col6Btn = col6Btn,
         col7Btn = col7Btn,
+        offsetValFs = offsetValFs,
         sideLabel = sideLabel,
         checkboxes = checkboxes,
         infoBody = infoBody,
@@ -962,6 +991,7 @@ function KM:RefreshUI()
     local cols = self:GetSetting("columns") or 6
     w.col6Btn:SetEnabled(cols ~= 6)
     w.col7Btn:SetEnabled(cols ~= 7)
+    w.offsetValFs:SetText(tostring(self:GetSetting("baseOffsetY") or 44) .. "px")
 
     local sidePref = self:GetSetting("mouseBackKey") or "AUTO"
     local resolvedSide = self:ResolveMouseBackKey()

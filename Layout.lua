@@ -208,7 +208,7 @@ function KM:ApplyLayout()
     local keepRight = self:GetSetting("keepRightSlots")
     local numIcons = keepRight and 12 or (self:GetSetting("columns") or 6)
     local iconPadding = 2
-    local baseOffsetY = self:GetSetting("baseOffsetY") or 24
+    local baseOffsetY = self:GetSetting("baseOffsetY") or 44
     local verticalGap = self:GetSetting("verticalGap") or 2
 
     -- 读取动作条 1 原有 IconSize 原始编码，同步给 2/3/4 条以保证 4 行缩放完全一致
@@ -261,7 +261,7 @@ function KM:ApplyLayout()
     end
 
     local modeText = keepRight and "12格（右侧保留点击区）" or string.format("%d格精简矩阵", numIcons)
-    return true, string.format("已应用独立编辑模式方案「%s」（4行 × %s）。", self.LayoutName, modeText)
+    return true, string.format("已应用独立编辑模式方案「%s」（4行 × %s，底距 %dpx；首次应用可在编辑模式将宠物条/施法条移至第1行上方）。", self.LayoutName, modeText, baseOffsetY)
 end
 
 -- 切回应用前的编辑模式布局

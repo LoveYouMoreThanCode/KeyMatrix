@@ -120,10 +120,11 @@ KM.DEFAULTS = {
     mouseBackKey = "AUTO", -- "AUTO" | "BUTTON4" | "BUTTON5" | 自定义录制键
     clearModifierConflicts = true, -- 清理会吞掉宏 [mod] 的默认 Shift/Ctrl/Alt 组合键
     disableAltSelfCast = true, -- 清空默认 Alt 自我施法，避免与 [mod:alt] 冲突
+    preventShiftDrag = true, -- 自动锁定动作条并清除默认 Shift 拖出技能，防止战斗中按住 Shift 拖丢宏
     migrateSystemKeys = false, -- 默认只安全解绑，勾选后自动迁移 B/C/R/V/Alt+Z
     shortenKeyLabels = true, -- 将动作条角标简写为 滚↑ / 滚↓ / 侧退
     showMoveKeycaps = true, -- 在 W / A / D 移动锚点格绘制纯视觉 3D 机械键帽（不占用任何宏位）
-    baseOffsetY = 24, -- 底部第 4 行距屏幕底边的像素偏移
+    baseOffsetY = 44, -- 底部第 4 行距屏幕底边的像素偏移（避开经验条与声望条）
     verticalGap = 2, -- 4 行之间的额外像素间距
     minimapAngle = 215, -- 小地图按钮角度
 }
