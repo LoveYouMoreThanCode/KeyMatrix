@@ -1,7 +1,8 @@
 local _, KM = ...
+local L = KM.L
 
 local QUESTION_ICON = "INV_MISC_QUESTIONMARK"
-local QUESTION_ICON_TEXTURE = 134400 -- 暴雪内置红色问号图标 FileDataID
+local QUESTION_ICON_TEXTURE = 134400
 
 local function IsInCombat()
     return InCombatLockdown and InCombatLockdown()
@@ -17,94 +18,74 @@ end
 KM.MACRO_SCENARIOS = {
     {
         id = "blank",
-        title = "空白基础（默认）",
-        tip = "干净打底，不带等级后缀（升级自动施放最高级）",
-        build = function()
-            return "#showtooltip\n/cast 技能"
-        end,
+        title = L.SC_BLANK_TITLE,
+        tip = L.SC_BLANK_TIP,
+        build = function() return L.SC_BLANK_BODY end,
     },
     {
         id = "multi_mod",
-        title = "1. 一格多技能（mod分流）",
-        tip = "按住 Shift/Ctrl/Alt 切换不同技能，滚轮格自动省略 Ctrl",
+        title = L.SC_MULTI_MOD_TITLE,
+        tip = L.SC_MULTI_MOD_TIP,
         build = function(slot)
             if slot and slot.kind == "wheel" then
-                return "#showtooltip\n/cast [mod:shift] 技能2\n/cast [mod:alt] 技能3\n/cast [nomod] 技能1"
+                return L.SC_MULTI_MOD_WHEEL
             end
-            return "#showtooltip\n/cast [mod:shift] 技能2\n/cast [mod:ctrl] 技能3\n/cast [mod:alt] 技能4\n/cast [nomod] 技能1"
+            return L.SC_MULTI_MOD_NORMAL
         end,
     },
     {
         id = "rank_combo",
-        title = "2. 高低等级组合",
-        tip = "默认最高级，按住 Shift 放 1 级减速或低级省蓝",
-        build = function()
-            return "#showtooltip\n/cast [mod:shift] 技能(等级 1)\n/cast [nomod] 技能"
-        end,
+        title = L.SC_RANK_TITLE,
+        tip = L.SC_RANK_TIP,
+        build = function() return L.SC_RANK_BODY end,
     },
     {
         id = "harm_help",
-        title = "3. 敌我一键",
-        tip = "类似魔兽争霸死亡缠绕：对怪伤害、对队友治疗或辅助",
-        build = function()
-            return "#showtooltip\n/cast [harm] 敌方技能; [help] 友方技能"
-        end,
+        title = L.SC_HARM_HELP_TITLE,
+        tip = L.SC_HARM_HELP_TIP,
+        build = function() return L.SC_HARM_HELP_BODY end,
     },
     {
         id = "mouseover",
-        title = "4. 鼠标指向施法（免选中）",
-        tip = "鼠标悬停血条或头像直接施法，不切换当前目标",
-        build = function()
-            return "#showtooltip\n/cast [@mouseover,exists,nodead][] 技能"
-        end,
+        title = L.SC_MOUSEOVER_TITLE,
+        tip = L.SC_MOUSEOVER_TIP,
+        build = function() return L.SC_MOUSEOVER_BODY end,
     },
     {
         id = "cursor",
-        title = "5. 鼠标位置瞬放（免绿圈）",
-        tip = "直接对鼠标所在地面释放：照明弹、暴风雪、炸弹、大跳",
-        build = function()
-            return "#showtooltip\n/cast [@cursor] 技能"
-        end,
+        title = L.SC_CURSOR_TITLE,
+        tip = L.SC_CURSOR_TIP,
+        build = function() return L.SC_CURSOR_BODY end,
     },
     {
         id = "anti_toggle",
-        title = "6. 防连按误关（null锁）",
-        tip = "防止强击光环等开关技 3 秒内连按关掉，锁死图标不闪问号",
-        build = function()
-            return "#showtooltip 技能\n/castsequence reset=3 技能, null"
-        end,
+        title = L.SC_ANTITOGGLE_TITLE,
+        tip = L.SC_ANTITOGGLE_TIP,
+        build = function() return L.SC_ANTITOGGLE_BODY end,
     },
     {
         id = "nochannel",
-        title = "7. 防打断引导（狂按不断条）",
-        tip = "引导读条期间狂按不打断自己：治疗宠物、暴风雪、唤醒、吸取",
-        build = function()
-            return "#showtooltip\n/cast [nochanneling] 技能"
-        end,
+        title = L.SC_NOCHAN_TITLE,
+        tip = L.SC_NOCHAN_TIP,
+        build = function() return L.SC_NOCHAN_BODY end,
     },
     {
         id = "sequence",
-        title = "8. 顺序释放连招",
-        tip = "按顺序打出固定起手连招，切目标或脱战后自动重置",
-        build = function()
-            return "#showtooltip\n/castsequence reset=target/combat 技能1, 技能2, 技能3"
-        end,
+        title = L.SC_SEQ_TITLE,
+        tip = L.SC_SEQ_TIP,
+        build = function() return L.SC_SEQ_BODY end,
     },
     {
         id = "burst",
-        title = "9. 一键爆发（绑双饰品）",
-        tip = "开启核心爆发大招的同时自动触发上下两个主动饰品（13/14槽）",
-        build = function()
-            return "#showtooltip 爆发技能\n/use 13\n/use 14\n/cast 爆发技能"
-        end,
+        title = L.SC_BURST_TITLE,
+        tip = L.SC_BURST_TIP,
+        build = function() return L.SC_BURST_BODY end,
     },
     {
         id = "stopcast",
-        title = "10. 秒断施法（打断/保命）",
-        tip = "立刻停手当前读条，瞬间释放打断技或保命技",
-        build = function()
-            return "#showtooltip 技能\n/stopcasting\n/cast [@mouseover,harm,nodead][] 技能"
-        end,
+        title = L.SC_STOPCAST_TITLE,
+        tip = L.SC_STOPCAST_TIP,
+        build = function() return L.SC_STOPCAST_BODY end,
     },
 }
 
@@ -130,7 +111,6 @@ function KM:GetDefaultMacroName(slot)
     return self.MacroPrefix .. slot.id
 end
 
--- 读取指定动作条格子当前实际放置的内容（实时与暴雪动作条同步，不篡改玩家手动内容）
 function KM:InspectActionSlot(slot)
     local actionSlot = self:GetActionSlotID(slot)
     local result = {
@@ -181,7 +161,6 @@ function KM:InspectActionSlot(slot)
     return result
 end
 
--- 组装单条条件片段（例如 [@mouseover,exists,mod:shift][mod:shift] 治疗波(等级 1)）
 local function FormatCastClause(modKey, entry)
     if not entry or not entry.name or Trim(entry.name) == "" then
         return nil
@@ -192,7 +171,6 @@ local function FormatCastClause(modKey, entry)
         targetName = targetName .. "(" .. entry.subtext .. ")"
     end
 
-    local conds = {}
     if modKey == "none" then
         if entry.mouseover then
             return "[@mouseover,exists,nodead][] " .. targetName
@@ -209,7 +187,6 @@ local function FormatCastClause(modKey, entry)
     end
 end
 
--- 根据简易模式配置生成紧凑宏文本（首行固定 #showtooltip，支持升级自动最高级）
 function KM:BuildMacroBody(entries, options)
     entries = entries or {}
     options = options or {}
@@ -225,7 +202,6 @@ function KM:BuildMacroBody(entries, options)
         table.insert(lines, "/petattack")
     end
 
-    -- 修饰键必须排在默认无修饰分支之前
     local order = { "shift", "ctrl", "alt", "none" }
     local clauses = {}
     local hasItem = false
@@ -249,7 +225,6 @@ function KM:BuildMacroBody(entries, options)
     end
 
     local body = table.concat(lines, "\n")
-    -- 若超 255 字节，自动尝试用更短的 /use 和去掉 nodead 压缩
     if #body > self.MAX_MACRO_CHARS then
         body = body:gsub("\n/cast ", "\n/use ")
         body = body:gsub(",nodead", "")
@@ -258,7 +233,6 @@ function KM:BuildMacroBody(entries, options)
     return body, #body, (#body > self.MAX_MACRO_CHARS)
 end
 
--- 获取或初始化某格子在简易模式下的本地记录
 function KM:GetSlotDraft(slot)
     if not self.charDB then
         self:InitDB()
@@ -282,7 +256,6 @@ function KM:GetSlotDraft(slot)
     return prefs
 end
 
--- 判断当前动作条上的宏是否适合在简易模式展示（若为玩家手写的高级宏如 /castsequence，则自动进入源码模式，绝不覆盖）
 function KM:ShouldOpenSourceMode(slot, inspection)
     if not inspection or inspection.actionType ~= "macro" then
         return false
@@ -295,18 +268,16 @@ function KM:ShouldOpenSourceMode(slot, inspection)
     if draft.lastGeneratedBody and Trim(draft.lastGeneratedBody) == body then
         return false
     end
-    -- 如果包含 /castsequence、/script、/run、/click 或多条命令，一律视作进阶自定义宏，直接打开源码模式
     return true
 end
 
--- 从鼠标光标读取当前拖起的技能或物品，并清空光标
 function KM:ReadCursorEntry()
     if not GetCursorInfo then
-        return nil, "光标 API 不可用"
+        return nil, L.ERR_CURSOR_API
     end
     local infoType, arg1, arg2, arg3 = GetCursorInfo()
     if not infoType then
-        return nil, "请先从法术书或背包拖起一个技能/物品"
+        return nil, L.ERR_CURSOR_EMPTY
     end
 
     local entry = nil
@@ -329,7 +300,7 @@ function KM:ReadCursorEntry()
                 name = name,
                 icon = icon,
                 subtext = subtext,
-                keepRank = false, -- 默认关闭保留等级，实现无限服升级自动最高级
+                keepRank = false,
                 mouseover = false,
             }
         end
@@ -348,21 +319,20 @@ function KM:ReadCursorEntry()
             }
         end
     elseif infoType == "petaction" then
-        return nil, "暂不支持直接拖放宠物栏图标，可在源码模式中写入 /cast 宠物技能名"
+        return nil, L.ERR_CURSOR_PET
     else
-        return nil, "该类型暂不支持简易拖放，可切换到「源码模式」自由编写"
+        return nil, L.ERR_CURSOR_UNSUPPORTED
     end
 
     if entry and ClearCursor then
         ClearCursor()
     end
     if not entry then
-        return nil, "无法读取所拖放技能/物品的名称"
+        return nil, L.ERR_CURSOR_NO_NAME
     end
     return entry
 end
 
--- 查找指定作用域中已有的同名宏索引
 function KM:FindMacroByName(macroName, isPerChar)
     if not GetMacroInfo then
         return nil
@@ -386,21 +356,20 @@ function KM:FindMacroByName(macroName, isPerChar)
     return nil
 end
 
--- 创建或更新该格子的宏，并放置到对应动作条格子（默认使用问号图标，确保 #showtooltip 动态切换 CD）
 function KM:SaveSlotMacro(slot, body, isPerChar, useQuestionIcon, customName)
     if IsInCombat() then
-        return false, "战斗中无法创建或修改宏，请脱战后重试。"
+        return false, L.ERR_IN_COMBAT_MACRO
     end
     if not (CreateMacro and EditMacro and PickupMacro and PlaceAction) then
-        return false, "宏管理 API 不可用。"
+        return false, L.ERR_NO_MACRO_API
     end
 
     body = body or ""
     if #body > self.MAX_MACRO_CHARS then
-        return false, string.format("宏长度超限（%d / %d 字节），请精简后再保存。", #body, self.MAX_MACRO_CHARS)
+        return false, string.format(L.ERR_MACRO_TOO_LONG, #body, self.MAX_MACRO_CHARS)
     end
     if Trim(body) == "" then
-        return false, "宏内容为空，未保存。"
+        return false, L.ERR_MACRO_EMPTY
     end
 
     local inspection = self:InspectActionSlot(slot)
@@ -409,35 +378,31 @@ function KM:SaveSlotMacro(slot, body, isPerChar, useQuestionIcon, customName)
     local targetName = (customName and Trim(customName) ~= "") and self:TruncateUTF8(Trim(customName), 16) or self:GetDefaultMacroName(slot)
     local iconToUse = (useQuestionIcon ~= false) and QUESTION_ICON or nil
 
-    -- 1. 若格子当前已经是一个同作用域的宏，优先原地更新，不额外消耗宏位
     if inspection.actionType == "macro" and inspection.macroIndex and inspection.isPerChar == isPerChar then
         macroIndex = inspection.macroIndex
         local keepName = inspection.name or targetName
         EditMacro(macroIndex, keepName, iconToUse, body)
-        return true, string.format("已更新宏「%s」（%d / %d 字节）。", keepName, #body, self.MAX_MACRO_CHARS), macroIndex
+        return true, string.format(L.MSG_MACRO_UPDATED, keepName, #body, self.MAX_MACRO_CHARS), macroIndex
     end
 
-    -- 2. 查找目标作用域下是否已存在同名托管宏
     macroIndex = self:FindMacroByName(targetName, isPerChar)
     if macroIndex then
         EditMacro(macroIndex, targetName, iconToUse, body)
     else
-        -- 3. 检查宏数量上限
         local numGlobal, numPerChar, maxGlobal, maxChar = self:GetMacroCounts()
         if isPerChar and numPerChar >= maxChar then
-            return false, string.format("角色专用宏已满（%d/%d），可切换到「账号通用宏」保存，或清理旧宏。", numPerChar, maxChar)
+            return false, string.format(L.ERR_CHAR_MACROS_FULL, numPerChar, maxChar)
         end
         if (not isPerChar) and numGlobal >= maxGlobal then
-            return false, string.format("账号通用宏已满（%d/%d），请清理部分旧宏。", numGlobal, maxGlobal)
+            return false, string.format(L.ERR_GLOBAL_MACROS_FULL, numGlobal, maxGlobal)
         end
 
         macroIndex = CreateMacro(targetName, iconToUse or QUESTION_ICON, body, isPerChar and 1 or nil)
         if not macroIndex then
-            return false, "创建宏失败，请确认宏名额未满。"
+            return false, L.ERR_MACRO_CREATE_FAIL
         end
     end
 
-    -- 4. 将宏放置到对应的原生动作条格子
     if ClearCursor then
         ClearCursor()
     end
@@ -451,6 +416,6 @@ function KM:SaveSlotMacro(slot, body, isPerChar, useQuestionIcon, customName)
         self:RefreshKeyLabels()
     end
 
-    local scopeText = isPerChar and "角色专用宏" or "账号通用宏"
-    return true, string.format("已保存并放置到 %s 格%d（%s，%d / %d 字节）。", self.BARS[slot.row].label, slot.col, scopeText, #body, self.MAX_MACRO_CHARS), macroIndex
+    local scopeText = isPerChar and L.SCOPE_CHAR or L.SCOPE_GLOBAL
+    return true, string.format(L.MSG_MACRO_SAVED, self.BARS[slot.row].label, slot.col, scopeText, #body, self.MAX_MACRO_CHARS), macroIndex
 end

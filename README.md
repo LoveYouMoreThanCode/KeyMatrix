@@ -1,56 +1,53 @@
-# KeyMatrix — 魔兽世界 4 行键盘镜像动作条与宏助手
+# KeyMatrix
 
-一款轻量、零外部依赖的魔兽世界插件（主适配 **《魔兽世界：无限》/ Interface 16001**，同时兼容现代编辑模式正式服）。
+**WYSIWYG 4-Row Keyboard-Mirrored Action Bars, Conflict-Free `[mod]` Bindings, 3D W/A/D Keycaps & 10 Macro Templates** for *World of Warcraft: Forever* (`16001`) and modern Edit Mode clients (`11.x` / `12.x`).
 
-核心理念：**所见即所得——先把 4 行动作条按物理键盘排好、把无冲突键位打通，具体放什么技能或宏完全由玩家决定。**
+Zero external dependencies · Native Blizzard Edit Mode · Bilingual (`enUS` / `zhCN` / `zhTW`) · 1-Click Lossless Restore.
+
+*(中文说明见下方 / Chinese README below)*
 
 ---
 
-## 键位布局一览
+## Matrix Layout
 
-| 动作条 | 格 1 | 格 2 | 格 3 | 格 4 | 格 5 | 格 6 | 格 7（大手档） | 格 8～12 |
+| Bar | Col 1 | Col 2 | Col 3 | Col 4 | Col 5 | Col 6 | Col 7 (Large Hand) | Cols 8–12 |
 |---|---|---|---|---|---|---|---|---|
-| **条 1（主动作条）** | `~` | `1` | `2` | `3` | `4` | `5` | `6` | 默认保留点击区 |
-| **条 2（左下动作条）** | `滚轮↑` | `Q` | *W（前进锚点）* | `E` | `R` | `T` | `Y` | 默认保留点击区 |
-| **条 3（右下动作条）** | `滚轮↓` | *A（左平移）* | `S`（取消后退） | *D（右平移）* | `F` | `G` | `H` | 默认保留点击区 |
-| **条 4（右侧动作条1）** | `侧键后退` | `Z` | `X` | `C` | `V` | `B` | `N` | 默认保留点击区 |
+| **Bar 1 (Main)** | `~` | `1` | `2` | `3` | `4` | `5` | `6` | Clickable extras (toggleable) |
+| **Bar 2 (BottomLeft)** | `MW↑` | `Q` | **W (Fwd)** | `E` | `R` | `T` | `Y` | Clickable extras (toggleable) |
+| **Bar 3 (BottomRight)** | `MW↓` | **A (Left)** | `S` | **D (Right)** | `F` | `G` | `H` | Clickable extras (toggleable) |
+| **Bar 4 (Right1)** | `Mouse Back` | `Z` | `X` | `C` | `V` | `B` | `N` | Clickable extras (toggleable) |
 
-- **视角缩放**：自动改为 `Ctrl + 滚轮上`（拉近） / `Ctrl + 滚轮下`（拉远）。
-- **W / A / D 3D 实体键帽**：在 `W / A / D` 空位上自动绘制立体机械键帽外观（显示 `W 前进` / `A 左移` / `D 右移`），视觉定位极其醒目且**不占用任何宏位**；若手动往格子拖入技能/宏会自动隐藏避让。
-- **Tab 键**：原样保留“切换目标”。
-- **鼠标后退键防踩坑**：自动检测当前绑定“自动奔跑”的侧键并避开，也支持在设置中点击录制你自己的侧键。
-- **防 `[mod]` 冲突与防误拖**：自动清理 `Shift+1~6`、`Shift+滚轮`、`Ctrl+1~6`、`Alt+Z` 等会吞掉宏 `[mod]` 的默认组合键，默认关闭 `Alt` 自我施法，并自动锁定动作条、清除默认 `Shift` 拖出技能，防止战斗中按住 `Shift` 误拖丢宏。
-- **避开经验条**：默认第 4 行底部起始高度为 `44px`（可在 `/km` 中微调）；首次应用后如有宠物动作条或施法条重叠，可在 `ESC → 编辑模式` 中拖到第 1 行上方。
+### Key Highlights
+- **Independent Edit Mode Layout**: Clones your current layout into `KeyMatrix 4-Row Layout`, aligns Bars 1–4 horizontally, hides Bar 1 art/page arrows for pixel-exact alignment, and offsets 44px from bottom to clear XP/Reputation bars (adjustable in `/km`).
+- **3D Sculpted `W / A / D` Keycaps**: Pure-visual keycap landmarks using **0 macro slots** and zero taint; auto-hides if you drop a spell/macro there.
+- **Conflict-Free `[mod]` Foundation**: Rebinds `A/D` to Strafe, frees `S` (optional toggle to keep backpedal), moves Camera Zoom to `Ctrl + Wheel`, auto-avoids `TOGGLEAUTORUN` on Mouse Side Button (with click-to-record), unbinds `Shift+1–6`, `Shift+Wheel`, `Ctrl+1–6`, `Alt+Z`, disables default `Alt` Self-Cast, and locks bars against `Shift`-drag pickup.
+- **10 Zero-Ambiguity Macro Templates**: Available inside both `/km` and Blizzard's native `/m` window (`KM Templates`), automatically applying the red question mark icon for live `#showtooltip` updates.
+- **1-Click Lossless Restore**: Full automatic snapshot of your keybindings, self-cast/drag settings, and previous Edit Mode layout before first apply.
 
----
+### Installation & Commands
+Copy the `KeyMatrix` folder into `Interface/AddOns/KeyMatrix`:
+- **WoW Forever**: `World of Warcraft/_forever_/Interface/AddOns/KeyMatrix`
+- **Retail**: `World of Warcraft/_retail_/Interface/AddOns/KeyMatrix`
 
-## 安装方法
+Commands: `/km` (toggle panel), `/km macros` (open Macro Helper), `/km apply`, `/km restore`, `/km help`.
 
-将整个 `KeyMatrix` 文件夹复制到魔兽世界客户端的 `Interface/AddOns/` 目录下：
-
-- **无限服**：`World of Warcraft/_forever_/Interface/AddOns/KeyMatrix`
-- **正式服**：`World of Warcraft/_retail_/Interface/AddOns/KeyMatrix`
-
-确认目录内直接包含 `KeyMatrix.toc` 和各 `.lua` 文件，然后进入游戏或在角色选择界面勾选启用 `KeyMatrix` 即可。
+See [CURSEFORGE.md](CURSEFORGE.md) for CurseForge publishing steps and [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 ---
+
+# 简体中文说明
+
+一款轻量、零外部依赖的魔兽世界插件（主适配 **《魔兽世界：无限》/ Interface 16001**，同时兼容现代编辑模式正式服），支持中英文客户端自动切换。
+
+核心理念：**所见即所得——先把 4 行原生动作条按物理键盘排好、把无冲突键位打通，具体放什么技能或宏完全由玩家决定。**
+
+## 核心特性
+- **独立编辑模式 4 行排版**：克隆当前界面新建独立方案「KeyMatrix 4行布局」，默认保留 12 格（右侧 7/8～12 格供鼠标点炉石/食物/专业，也可一键隐藏为精简 6/7 列），默认底距 `44px` 避开经验条并支持微调。
+- **无冲突键位 + 防误拖 + 无损还原**：`A/D` 改左右平移、`S` 解放为中指核心宏格（可选保留后退）、`Ctrl+滚轮` 缩放视角、条 4 第 1 格鼠标后退键自动避开自动奔跑并支持点击录制、自动清理 `Shift/Ctrl/Alt` 冲突键与默认 `Alt` 自我施法、锁定动作条防 `Shift` 误拖丢宏，首次应用自动全量备份，随时一键无损还原。
+- **W / A / D 3D 实体键帽**：纯视觉立体机械键帽锚点，**不占任何宏位**，零战斗污染，拖入技能/宏自动隐藏避让。
+- **10 大零歧义宏场景模板**：在 `/km` 源码模式和暴雪原生 `/m` 宏窗口（`KM 模板 v`）均可一键套用并自动设为红问号图标（一格多技能、高低等级组合、敌我一键、鼠标指向、鼠标位置瞬放、防连按误关、防打断引导、顺序释放连招、一键爆发、秒断施法）。
 
 ## 快速使用
-
-1. **打开主界面**：输入 `/km`（或 `/keymatrix`），或点击小地图边缘的钥匙图标（右键小地图图标直接进入「键盘宏助手」）。
-2. **一键应用**：在「1. 布局与键位」页按需调整开关（6 列/7 列、是否隐藏右侧格子、侧键录制、是否自动迁移被占用系统键），然后点击 **「一键应用（布局 + 键位）」**。
-   - 首次应用会自动**全量备份原始键位**，并**复制当前编辑模式新建独立方案「KeyMatrix 4行布局」**，绝不毁掉你原来的界面配置。
-   - 随时可点击 **「一键无损还原」** 恢复如初。
-3. **配置宏（可选）**：切到「2. 键盘宏助手」，或直接在游戏原生 **`/m`** 宏窗口中点右上角 **`KM 模板 v`**：
-   - **场景模板库（缺省为空白基础，内置 10 个零歧义高频场景）**：一格多技能（滚轮格自动省 `ctrl`）、高低等级组合、敌我一键、鼠标指向施法、鼠标位置瞬放（`@cursor`）、防连按误关（`null` 锁）、防打断引导（`[nochanneling]`）、顺序释放连招、一键爆发（绑双饰品）、秒断施法；选中自动套用并切红问号图标。
-   - **简易拖拽 / 高级源码双模式**：支持直接拖入技能/物品，也完全兼容你手写的 `/castsequence` 等复杂宏，绝不覆盖。
-
----
-
-## 常用斜杠命令
-
-- `/km`：打开/关闭主面板
-- `/km macros`：直接打开 4 行键盘宏助手
-- `/km apply`：一键应用 4 行布局与无冲突键位
-- `/km restore`：一键无损还原原始键位与编辑模式布局
-- `/km help`：查看命令帮助
+1. 将 `KeyMatrix` 文件夹放入 `World of Warcraft/_forever_/Interface/AddOns/KeyMatrix`（或 `_retail_` 目录）。
+2. 进游戏输入 `/km`（或点击小地图钥匙图标，右键直达键盘宏助手），点击 **「一键应用（布局 + 键位）」** 即可体验。
+3. 上架 CurseForge 详细步骤与介绍页文案见 [CURSEFORGE.md](CURSEFORGE.md)。

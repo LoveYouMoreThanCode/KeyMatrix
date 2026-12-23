@@ -1,4 +1,5 @@
 local _, KM = ...
+local L = KM.L
 
 local QUESTION_ICON_TEXTURE = 134400
 local mainFrame = nil
@@ -11,13 +12,12 @@ local editorMode = "easy" -- "easy" | "source"
 local isRecordingSideKey = false
 
 local MOD_SLOTS = {
-    { key = "none", label = "直接按" },
-    { key = "shift", label = "Shift +" },
-    { key = "ctrl", label = "Ctrl +" },
-    { key = "alt", label = "Alt +" },
+    { key = "none", label = L.MOD_NONE },
+    { key = "shift", label = L.MOD_SHIFT },
+    { key = "ctrl", label = L.MOD_CTRL },
+    { key = "alt", label = L.MOD_ALT },
 }
 
--- 安全创建带背景边框的面板（兼容不同版本 BackdropTemplate）
 local function CreatePanel(parent, width, height, bgAlpha, globalName)
     local template = BackdropTemplateMixin and "BackdropTemplate" or nil
     local f = CreateFrame("Frame", globalName, parent, template)
@@ -82,7 +82,7 @@ local function CreateCheckbox(parent, label, tooltip, getFn, setFn)
     return cb
 end
 
--- 轻量无污染场景模板弹窗菜单（不依赖 UIDropDownMenu，零 Taint，/km 与原生 /m 共用）
+-- Zero-taint self-contained scenario menu (shared by /km and native /m)
 local function HideScenarioMenu()
     if scenarioMenu then
         scenarioMenu:Hide()
@@ -96,7 +96,7 @@ local function ShowScenarioMenu(anchorBtn, slot, onSelect, openToRight)
     if not scenarioMenu then
         local count = #KM.MACRO_SCENARIOS
         local itemH = 24
-        local menu = CreatePanel(UIParent, 244, count * itemH + 12, 0.98)
+        local menu = CreatePanel(UIParent, 260, count * itemH + 12, 0.98)
         menu:SetFrameStrata("TOOLTIP")
         menu:SetClampedToScreen(true)
         menu:EnableMouse(true)
@@ -105,7 +105,7 @@ local function ShowScenarioMenu(anchorBtn, slot, onSelect, openToRight)
 
         for i, sc in ipairs(KM.MACRO_SCENARIOS) do
             local row = CreateFrame("Button", nil, menu, BackdropTemplateMixin and "BackdropTemplate" or nil)
-            row:SetSize(232, itemH - 2)
+            row:SetSize(248, itemH - 2)
             row:SetPoint("TOPLEFT", menu, "TOPLEFT", 6, -6 - (i - 1) * itemH)
             if row.SetBackdrop then
                 row:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8" })
@@ -170,7 +170,6 @@ local function ShowScenarioMenu(anchorBtn, slot, onSelect, openToRight)
     scenarioMenu:Show()
 end
 
--- 读取原生 /m 宏窗口当前选中的宏索引（兼容现代与经典客户端）
 local function GetSelectedNativeMacroIndex()
     if not MacroFrame then
         return nil
@@ -187,13 +186,12 @@ local function GetSelectedNativeMacroIndex()
     return nil
 end
 
--- 联动暴雪原生 /m 宏编辑窗口：挂入清爽的「KM 模板 ▾」按钮，一键填入模板并切问号图标
 function KM:InitNativeMacroHelper()
     if nativeMacroBtn or not MacroFrame or not CreateFrame then
         return
     end
 
-    local btn = CreateActionButton(MacroFrame, "KM 模板 v", 86, 22)
+    local btn = CreateActionButton(MacroFrame, L.NATIVE_BTN, 112, 22)
     if MacroFrameTextBackground then
         btn:SetPoint("BOTTOMRIGHT", MacroFrameTextBackground, "TOPRIGHT", 0, 4)
     else
@@ -204,8 +202,8 @@ function KM:InitNativeMacroHelper()
     btn:SetScript("OnEnter", function(self)
         if GameTooltip then
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
-            GameTooltip:SetText("KeyMatrix 宏场景模板", 0.22, 0.74, 0.97)
-            GameTooltip:AddLine("选择常见场景一键填充模板并设为问号图标，直接替换技能名即可。", 0.9, 0.92, 0.95, true)
+            GameTooltip:SetText(L.NATIVE_TIP_TITLE, 0.22, 0.74, 0.97)
+            GameTooltip:AddLine(L.NATIVE_TIP_BODY, 0.9, 0.92, 0.95, true)
             GameTooltip:Show()
         end
     end)
@@ -230,9 +228,9 @@ function KM:InitNativeMacroHelper()
                 if type(MacroFrame_Update) == "function" then
                     pcall(MacroFrame_Update)
                 end
-                KM:Print("已在原生宏窗口套用「" .. info.title .. "」模板（问号图标）。")
+                KM:Print(string.format(L.MSG_NATIVE_APPLIED, info.title))
             else
-                KM:Print("已填入「" .. info.title .. "」模板，请选中或新建宏后保存。")
+                KM:Print(string.format(L.MSG_NATIVE_FILLED, info.title))
             end
         end, true)
     end)
@@ -245,7 +243,7 @@ function KM:InitNativeMacroHelper()
 end
 
 -- =========================================================
--- 小地图按钮（无外部库依赖，支持绕边缘拖拽）
+-- Minimap Button
 -- =========================================================
 local function UpdateMinimapButtonPosition()
     if not minimapBtn or not Minimap then
@@ -310,10 +308,10 @@ function KM:InitMinimapButton()
     btn:SetScript("OnEnter", function(self)
         if GameTooltip then
             GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-            GameTooltip:AddLine("KeyMatrix - 键盘镜像动作条", 0.22, 0.74, 0.97)
-            GameTooltip:AddLine("左键：打开布局与键位面板", 0.9, 0.9, 0.9)
-            GameTooltip:AddLine("右键：直接打开键盘宏助手", 0.9, 0.9, 0.9)
-            GameTooltip:AddLine("拖动：调整小地图按钮位置", 0.65, 0.7, 0.75)
+            GameTooltip:AddLine(L.ADDON_TITLE .. " - " .. L.ADDON_SUBTITLE, 0.22, 0.74, 0.97)
+            GameTooltip:AddLine(L.MINIMAP_TIP_L, 0.9, 0.9, 0.9)
+            GameTooltip:AddLine(L.MINIMAP_TIP_R, 0.9, 0.9, 0.9)
+            GameTooltip:AddLine(L.MINIMAP_TIP_D, 0.65, 0.7, 0.75)
             GameTooltip:Show()
         end
     end)
@@ -328,7 +326,7 @@ function KM:InitMinimapButton()
 end
 
 -- =========================================================
--- 主面板构建
+-- Main Window
 -- =========================================================
 local function BuildMainUI()
     if mainFrame or not CreateFrame or not UIParent then
@@ -350,7 +348,6 @@ local function BuildMainUI()
         table.insert(UISpecialFrames, "KeyMatrixMainFrame")
     end
 
-    -- 标题栏
     local titleBar = CreatePanel(f, 738, 36, 0.98)
     titleBar:SetPoint("TOP", f, "TOP", 0, -1)
     if titleBar.SetBackdropColor then
@@ -359,7 +356,7 @@ local function BuildMainUI()
 
     local title = titleBar:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     title:SetPoint("LEFT", titleBar, "LEFT", 14, 0)
-    title:SetText("|cff38bdf8KeyMatrix|r  4行键盘镜像动作条与宏助手  |cff94a3b8v" .. KM.Version .. "|r")
+    title:SetText("|cff38bdf8" .. L.ADDON_TITLE .. "|r  " .. L.ADDON_SUBTITLE .. "  |cff94a3b8v" .. KM.Version .. "|r")
 
     local closeBtn = CreateFrame("Button", nil, titleBar, "UIPanelCloseButton")
     closeBtn:SetPoint("RIGHT", titleBar, "RIGHT", -2, 0)
@@ -367,17 +364,16 @@ local function BuildMainUI()
         f:Hide()
     end)
 
-    -- 顶部双标签切换
     local tabBar = CreateFrame("Frame", nil, f)
     tabBar:SetSize(716, 28)
     tabBar:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -44)
 
-    local tab1Btn = CreateActionButton(tabBar, "1. 布局与键位", 140, 26, function()
+    local tab1Btn = CreateActionButton(tabBar, L.TAB_LAYOUT, 150, 26, function()
         KM:SelectTab(1)
     end)
     tab1Btn:SetPoint("LEFT", tabBar, "LEFT", 0, 0)
 
-    local tab2Btn = CreateActionButton(tabBar, "2. 键盘宏助手", 140, 26, function()
+    local tab2Btn = CreateActionButton(tabBar, L.TAB_MACROS, 150, 26, function()
         KM:SelectTab(2)
     end)
     tab2Btn:SetPoint("LEFT", tab1Btn, "RIGHT", 8, 0)
@@ -385,12 +381,11 @@ local function BuildMainUI()
     local quotaText = tabBar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     quotaText:SetPoint("RIGHT", tabBar, "RIGHT", -4, 0)
 
-    -- 底部状态反馈栏
     local statusText = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     statusText:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 14, 10)
     statusText:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -14, 10)
     statusText:SetJustifyH("LEFT")
-    statusText:SetText("|cff94a3b8提示：所有修改均在脱战执行；首次应用会自动全量备份原始键位和原编辑模式布局。|r")
+    statusText:SetText(L.STATUS_INIT)
 
     local function SetStatus(ok, msg)
         local color = ok and "|cff4ade80" or "|cfff87171"
@@ -399,21 +394,20 @@ local function BuildMainUI()
     end
 
     -- =========================================================
-    -- Tab 1：一键布局 + 键位 + 防冲突 + 无损还原
+    -- Tab 1: Layout & Bindings
     -- =========================================================
     local tab1 = CreateFrame("Frame", nil, f)
     tab1:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -78)
     tab1:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -12, 30)
 
-    -- 核心操作区
     local actionCard = CreatePanel(tab1, 716, 84, 0.85)
     actionCard:SetPoint("TOPLEFT", tab1, "TOPLEFT", 0, 0)
 
     local cardTitle1 = actionCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     cardTitle1:SetPoint("TOPLEFT", actionCard, "TOPLEFT", 12, -10)
-    cardTitle1:SetText("一键执行与安全还原")
+    cardTitle1:SetText(L.CARD_ACTION_TITLE)
 
-    local applyAllBtn = CreateActionButton(actionCard, "一键应用（布局 + 键位）", 185, 28, function()
+    local applyAllBtn = CreateActionButton(actionCard, L.BTN_APPLY_ALL, 185, 28, function()
         local okL, msgL = KM:ApplyLayout()
         local okB, msgB = KM:ApplyBindings()
         SetStatus(okL and okB, msgL .. "  " .. msgB)
@@ -421,21 +415,21 @@ local function BuildMainUI()
     end)
     applyAllBtn:SetPoint("TOPLEFT", actionCard, "TOPLEFT", 12, -36)
 
-    local applyLayoutBtn = CreateActionButton(actionCard, "仅应用 4 行布局", 130, 28, function()
+    local applyLayoutBtn = CreateActionButton(actionCard, L.BTN_APPLY_LAYOUT, 124, 28, function()
         local ok, msg = KM:ApplyLayout()
         SetStatus(ok, msg)
         KM:RefreshUI()
     end)
     applyLayoutBtn:SetPoint("LEFT", applyAllBtn, "RIGHT", 8, 0)
 
-    local applyBindBtn = CreateActionButton(actionCard, "仅应用键位", 110, 28, function()
+    local applyBindBtn = CreateActionButton(actionCard, L.BTN_APPLY_BIND, 114, 28, function()
         local ok, msg = KM:ApplyBindings()
         SetStatus(ok, msg)
         KM:RefreshUI()
     end)
     applyBindBtn:SetPoint("LEFT", applyLayoutBtn, "RIGHT", 8, 0)
 
-    local restoreBtn = CreateActionButton(actionCard, "一键无损还原", 120, 28, function()
+    local restoreBtn = CreateActionButton(actionCard, L.BTN_RESTORE, 128, 28, function()
         local okB, msgB = KM:RestoreBindings()
         local okL, msgL = KM:RestoreLayout()
         if okB or okL then
@@ -450,34 +444,32 @@ local function BuildMainUI()
     local backupBadge = actionCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     backupBadge:SetPoint("TOPRIGHT", actionCard, "TOPRIGHT", -12, -12)
 
-    -- 设置项卡片
     local optCard = CreatePanel(tab1, 716, 292, 0.85)
     optCard:SetPoint("TOPLEFT", actionCard, "BOTTOMLEFT", 0, -8)
 
     local optTitle = optCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     optTitle:SetPoint("TOPLEFT", optCard, "TOPLEFT", 12, -10)
-    optTitle:SetText("方案定制（修改后请点击上方「应用」生效）")
+    optTitle:SetText(L.CARD_OPT_TITLE)
 
-    -- 列数选择 + 底部起始高度微调（避开经验条/声望条）
     local colLabel = optCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     colLabel:SetPoint("TOPLEFT", optCard, "TOPLEFT", 14, -36)
-    colLabel:SetText("左手列数：")
+    colLabel:SetText(L.LBL_COLS)
 
-    local col6Btn = CreateActionButton(optCard, "标准 6 列 (21格)", 135, 24, function()
+    local col6Btn = CreateActionButton(optCard, L.BTN_COL6, 142, 24, function()
         KM:SetSetting("columns", 6)
         KM:RefreshUI()
     end)
     col6Btn:SetPoint("LEFT", colLabel, "RIGHT", 6, 0)
 
-    local col7Btn = CreateActionButton(optCard, "大手 7 列 (25格)", 135, 24, function()
+    local col7Btn = CreateActionButton(optCard, L.BTN_COL7, 152, 24, function()
         KM:SetSetting("columns", 7)
         KM:RefreshUI()
     end)
     col7Btn:SetPoint("LEFT", col6Btn, "RIGHT", 8, 0)
 
     local offsetLabel = optCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    offsetLabel:SetPoint("LEFT", col7Btn, "RIGHT", 22, 0)
-    offsetLabel:SetText("底边距(避经验条)：")
+    offsetLabel:SetPoint("LEFT", col7Btn, "RIGHT", 18, 0)
+    offsetLabel:SetText(L.LBL_OFFSET)
 
     local offsetDownBtn = CreateActionButton(optCard, "-", 26, 22, function()
         local cur = KM:GetSetting("baseOffsetY") or 44
@@ -498,21 +490,19 @@ local function BuildMainUI()
     end)
     offsetUpBtn:SetPoint("LEFT", offsetValFs, "RIGHT", 6, 0)
 
-    -- 侧键录制行
     local sideLabel = optCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     sideLabel:SetPoint("TOPLEFT", optCard, "TOPLEFT", 14, -68)
 
-    local recordSideBtn = CreateActionButton(optCard, "点击录制鼠标后退键", 150, 24)
-    recordSideBtn:SetPoint("TOPLEFT", optCard, "TOPLEFT", 318, -62)
+    local recordSideBtn = CreateActionButton(optCard, L.BTN_RECORD_SIDE, 150, 24)
+    recordSideBtn:SetPoint("TOPLEFT", optCard, "TOPLEFT", 360, -62)
 
-    local autoSideBtn = CreateActionButton(optCard, "恢复自动避让", 110, 24, function()
+    local autoSideBtn = CreateActionButton(optCard, L.BTN_AUTO_SIDE, 110, 24, function()
         isRecordingSideKey = false
         KM:SetSetting("mouseBackKey", "AUTO")
         KM:RefreshUI()
     end)
     autoSideBtn:SetPoint("LEFT", recordSideBtn, "RIGHT", 8, 0)
 
-    -- 录制捕获全覆盖遮罩（点击主窗口任意处按下鼠标侧键或键盘键均可捕获）
     local captureOverlay = CreatePanel(f, nil, nil, 0.72)
     captureOverlay:SetAllPoints(f)
     captureOverlay:SetFrameLevel(f:GetFrameLevel() + 20)
@@ -523,23 +513,23 @@ local function BuildMainUI()
     end
     captureOverlay:Hide()
 
-    local captureBox = CreatePanel(captureOverlay, 360, 110, 0.98)
+    local captureBox = CreatePanel(captureOverlay, 400, 110, 0.98)
     captureBox:SetPoint("CENTER", captureOverlay, "CENTER", 0, 0)
 
     local captureTitle = captureBox:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     captureTitle:SetPoint("TOP", captureBox, "TOP", 0, -20)
-    captureTitle:SetText("请按一下你的「鼠标后退键」")
+    captureTitle:SetText(L.CAPTURE_TITLE)
 
     local captureHint = captureBox:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     captureHint:SetPoint("TOP", captureTitle, "BOTTOM", 0, -10)
-    captureHint:SetText("|cff94a3b8支持鼠标侧键（BUTTON4/BUTTON5/中键）或任意单键；按 ESC 取消|r")
+    captureHint:SetText(L.CAPTURE_HINT)
 
     local function FinishCapture(keyName)
         isRecordingSideKey = false
         captureOverlay:Hide()
         if keyName and keyName ~= "ESCAPE" then
             KM:SetSetting("mouseBackKey", keyName)
-            SetStatus(true, "已将条 4 第 1 格侧键设为：" .. keyName .. "（点击「仅应用键位」立即生效）")
+            SetStatus(true, string.format(L.MSG_SIDE_RECORDED, keyName))
             KM:RefreshUI()
         end
     end
@@ -568,49 +558,16 @@ local function BuildMainUI()
         captureOverlay:Show()
     end)
 
-    -- 复选框列表
     local checkboxes = {}
     local cbDefs = {
-        {
-            key = "keepRightSlots",
-            label = "保留右侧 7/8～12 格（默认保留 12 格供鼠标点杂项；取消则只显示精简 6/7 格）",
-            tip = "决定编辑模式下每条动作条显示的格子总数：勾选=12格，取消=仅显示左手激活列数。",
-        },
-        {
-            key = "keepSBackpedal",
-            label = "保留 S 键向后退（默认不勾选，S 解放为中指正下方高频宏格）",
-            tip = "勾选后 S 键保留 MOVEBACKWARD 并留空作为视觉锚点；不勾选则 S 绑定到条 3 第 3 格。",
-        },
-        {
-            key = "clearModifierConflicts",
-            label = "自动清理 Shift / Ctrl / Alt 组合键冲突（强烈推荐，防止吞掉宏的 [mod]）",
-            tip = "自动解绑 Shift+1~6 翻页、Shift+滚轮翻页、Ctrl+1~6 宠物条、Alt+Z 隐藏界面等冲突键。",
-        },
-        {
-            key = "disableAltSelfCast",
-            label = "关闭默认 Alt 自我施法（防止按 Alt 触发宏时误判自我施法）",
-            tip = "仅当系统自我施法按键为 ALT 时将其设为 NONE，还原键位时会自动恢复。",
-        },
-        {
-            key = "preventShiftDrag",
-            label = "锁定动作条并禁用 Shift 拖出技能（防止战斗中按住 Shift 误拖丢宏）",
-            tip = "自动开启 lockActionBars 并将 PICKUPACTION 从 SHIFT 改为 NONE，一键还原时恢复原设置。",
-        },
-        {
-            key = "migrateSystemKeys",
-            label = "自动迁移被占用的系统单键（背包 B→I、人物 C→U、回复 R→BS、血条 V→F2、隐藏界面→Ctrl+Alt+Z）",
-            tip = "不勾选则只解绑不代设新键；勾选后仅在对应系统功能当前无绑定时迁移到右侧闲置键。",
-        },
-        {
-            key = "shortenKeyLabels",
-            label = "美化动作条快捷键角标（清晰显示 滚↑ / 滚↓ / 侧退）",
-            tip = "仅改纯视觉文本，零战斗污染（Taint）。",
-        },
-        {
-            key = "showMoveKeycaps",
-            label = "W / A / D 显示 3D 实体键帽外观（定位更醒目，且不占用任何宏位）",
-            tip = "在 W / A / D 空位上绘制立体键盘键帽，若手动拖入技能/宏会自动隐藏避让，零 Taint。",
-        },
+        { key = "keepRightSlots", label = L.CB_KEEP_RIGHT, tip = L.CB_KEEP_RIGHT_TIP },
+        { key = "keepSBackpedal", label = L.CB_KEEP_S, tip = L.CB_KEEP_S_TIP },
+        { key = "clearModifierConflicts", label = L.CB_CLEAR_MODS, tip = L.CB_CLEAR_MODS_TIP },
+        { key = "disableAltSelfCast", label = L.CB_DISABLE_ALT_SELF, tip = L.CB_DISABLE_ALT_SELF_TIP },
+        { key = "preventShiftDrag", label = L.CB_PREVENT_SHIFT_DRAG, tip = L.CB_PREVENT_SHIFT_DRAG_TIP },
+        { key = "migrateSystemKeys", label = L.CB_MIGRATE_SYS, tip = L.CB_MIGRATE_SYS_TIP },
+        { key = "shortenKeyLabels", label = L.CB_SHORTEN_LABELS, tip = L.CB_SHORTEN_LABELS_TIP },
+        { key = "showMoveKeycaps", label = L.CB_MOVE_KEYCAPS, tip = L.CB_MOVE_KEYCAPS_TIP },
     }
 
     for idx, def in ipairs(cbDefs) do
@@ -627,13 +584,12 @@ local function BuildMainUI()
         table.insert(checkboxes, cb)
     end
 
-    -- 键位预览与规则说明区
     local infoCard = CreatePanel(tab1, 716, 98, 0.78)
     infoCard:SetPoint("TOPLEFT", optCard, "BOTTOMLEFT", 0, -8)
 
     local infoTitle = infoCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     infoTitle:SetPoint("TOPLEFT", infoCard, "TOPLEFT", 12, -10)
-    infoTitle:SetText("当前键位排布摘要")
+    infoTitle:SetText(L.CARD_SUMMARY_TITLE)
 
     local infoBody = infoCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     infoBody:SetPoint("TOPLEFT", infoCard, "TOPLEFT", 12, -30)
@@ -642,20 +598,19 @@ local function BuildMainUI()
     infoBody:SetJustifyV("TOP")
 
     -- =========================================================
-    -- Tab 2：可视化 4 行键盘 + 简易拖拽 / 高级源码双模式宏助手
+    -- Tab 2: Keyboard Macro Helper
     -- =========================================================
     local tab2 = CreateFrame("Frame", nil, f)
     tab2:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -78)
     tab2:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -12, 30)
     tab2:Hide()
 
-    -- 上半部：4 行 × 7 列实时动作条镜像键盘
     local kbPanel = CreatePanel(tab2, 716, 206, 0.85)
     kbPanel:SetPoint("TOPLEFT", tab2, "TOPLEFT", 0, 0)
 
     local kbHint = kbPanel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     kbHint:SetPoint("TOPLEFT", kbPanel, "TOPLEFT", 12, -8)
-    kbHint:SetText("|cff94a3b8点击任意技能格即可查看或编辑宏（实时同步动作条内容，绝不强行覆盖你手写的宏）|r")
+    kbHint:SetText(L.KB_HINT)
 
     local slotButtons = {}
     for row = 1, 4 do
@@ -696,11 +651,11 @@ local function BuildMainUI()
 
             sbtn:SetScript("OnClick", function()
                 if KM:GetEffectiveSlotKind(slot) == "move" then
-                    SetStatus(true, slot.display .. " 是移动锚点键（" .. (slot.moveLabel or "") .. "），不放置技能宏。")
+                    SetStatus(true, string.format(L.MSG_SLOT_IS_MOVE, slot.display, slot.moveLabel or ""))
                     return
                 end
                 if not KM:IsSlotActive(slot) then
-                    SetStatus(false, "第 7 列（" .. slot.display .. "）当前未开启，请在「布局与键位」中切到大手 7 列。")
+                    SetStatus(false, string.format(L.MSG_SLOT_COL7_OFF, slot.display))
                     return
                 end
                 selectedSlotId = slot.id
@@ -714,28 +669,26 @@ local function BuildMainUI()
         end
     end
 
-    -- 下半部：选中格子双模式编辑器
-    local edPanel = CreatePanel(tab2, 716, 236, 0.88)
+    local edPanel = CreatePanel(tab2, 716, 272, 0.88)
     edPanel:SetPoint("TOPLEFT", kbPanel, "BOTTOMLEFT", 0, -10)
 
     local edHeader = edPanel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     edHeader:SetPoint("TOPLEFT", edPanel, "TOPLEFT", 12, -10)
 
-    local easyModeBtn = CreateActionButton(edPanel, "简易拖拽模式", 104, 22, function()
+    local easyModeBtn = CreateActionButton(edPanel, L.BTN_MODE_EASY, 104, 22, function()
         editorMode = "easy"
         KM:RefreshEditorPanel()
     end)
     easyModeBtn:SetPoint("TOPRIGHT", edPanel, "TOPRIGHT", -118, -7)
 
-    local sourceModeBtn = CreateActionButton(edPanel, "高级源码模式", 104, 22, function()
+    local sourceModeBtn = CreateActionButton(edPanel, L.BTN_MODE_SOURCE, 104, 22, function()
         editorMode = "source"
         KM:SyncSourceBoxFromEasyIfEmpty()
         KM:RefreshEditorPanel()
     end)
     sourceModeBtn:SetPoint("TOPRIGHT", edPanel, "TOPRIGHT", -10, -7)
 
-    -- 作用域切换（角色专用宏 vs 账号通用宏）
-    local scopeCharBtn = CreateActionButton(edPanel, "角色宏 (18)", 92, 22, function()
+    local scopeCharBtn = CreateActionButton(edPanel, L.BTN_SCOPE_CHAR, 96, 22, function()
         local slot = KM.SlotById[selectedSlotId]
         if slot then
             KM:GetSlotDraft(slot).isPerChar = true
@@ -744,7 +697,7 @@ local function BuildMainUI()
     end)
     scopeCharBtn:SetPoint("TOPLEFT", edPanel, "TOPLEFT", 12, -34)
 
-    local scopeGlobalBtn = CreateActionButton(edPanel, "通用宏 (120)", 98, 22, function()
+    local scopeGlobalBtn = CreateActionButton(edPanel, L.BTN_SCOPE_GLOBAL, 104, 22, function()
         local slot = KM.SlotById[selectedSlotId]
         if slot then
             KM:GetSlotDraft(slot).isPerChar = false
@@ -756,7 +709,7 @@ local function BuildMainUI()
     local charCountFs = edPanel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     charCountFs:SetPoint("LEFT", scopeGlobalBtn, "RIGHT", 14, 0)
 
-    -- A. 简易拖拽容器
+    -- A. Easy Drag Container
     local easyContainer = CreateFrame("Frame", nil, edPanel)
     easyContainer:SetPoint("TOPLEFT", edPanel, "TOPLEFT", 10, -62)
     easyContainer:SetPoint("BOTTOMRIGHT", edPanel, "BOTTOMRIGHT", -10, 38)
@@ -798,7 +751,7 @@ local function BuildMainUI()
             local slot = KM.SlotById[selectedSlotId]
             if not slot then return end
             if slot.kind == "wheel" and modInfo.key == "ctrl" then
-                SetStatus(false, "滚轮格的 Ctrl 已固定用于视角缩放，不能配置 Ctrl 宏。")
+                SetStatus(false, L.ERR_WHEEL_CTRL)
                 return
             end
             local entry, err = KM:ReadCursorEntry()
@@ -824,7 +777,7 @@ local function BuildMainUI()
             end
         end)
 
-        local rankCb = CreateCheckbox(box, "保留等级", "默认不勾（升级自动释放最高级）；勾选则保留拖入时的具体等级（如 1 级寒冰箭）",
+        local rankCb = CreateCheckbox(box, L.CB_KEEP_RANK, L.CB_KEEP_RANK_TIP,
             function()
                 local slot = KM.SlotById[selectedSlotId]
                 local e = slot and KM:GetSlotDraft(slot).entries[modInfo.key]
@@ -839,9 +792,9 @@ local function BuildMainUI()
                 end
             end
         )
-        rankCb:SetPoint("TOPLEFT", box, "TOPLEFT", 4, -58)
+        rankCb:SetPoint("TOPLEFT", box, "TOPLEFT", 2, -58)
 
-        local moCb = CreateCheckbox(box, "鼠标指向", "优先对鼠标指向的目标施法，否则对当前目标施法",
+        local moCb = CreateCheckbox(box, L.CB_MOUSEOVER, L.CB_MOUSEOVER_TIP,
             function()
                 local slot = KM.SlotById[selectedSlotId]
                 local e = slot and KM:GetSlotDraft(slot).entries[modInfo.key]
@@ -868,8 +821,7 @@ local function BuildMainUI()
         }
     end
 
-    -- 宏级快捷附加行
-    local optStopCb = CreateCheckbox(easyContainer, "打断施法 (/stopcasting)", "在释放宏前先打断当前读条（保命/打断技常用）",
+    local optStopCb = CreateCheckbox(easyContainer, L.CB_OPT_STOP, L.CB_OPT_STOP_TIP,
         function()
             local slot = KM.SlotById[selectedSlotId]
             return slot and KM:GetSlotDraft(slot).options.stopcasting or false
@@ -879,9 +831,9 @@ local function BuildMainUI()
             if slot then KM:GetSlotDraft(slot).options.stopcasting = val; KM:RefreshEditorPanel() end
         end
     )
-    optStopCb:SetPoint("TOPLEFT", easyContainer, "TOPLEFT", 0, -104)
+    optStopCb:SetPoint("TOPLEFT", easyContainer, "TOPLEFT", 0, -108)
 
-    local optAtkCb = CreateCheckbox(easyContainer, "自动攻击 (/startattack)", "近战职业常用，防止切目标发呆",
+    local optAtkCb = CreateCheckbox(easyContainer, L.CB_OPT_ATK, L.CB_OPT_ATK_TIP,
         function()
             local slot = KM.SlotById[selectedSlotId]
             return slot and KM:GetSlotDraft(slot).options.startattack or false
@@ -891,9 +843,9 @@ local function BuildMainUI()
             if slot then KM:GetSlotDraft(slot).options.startattack = val; KM:RefreshEditorPanel() end
         end
     )
-    optAtkCb:SetPoint("TOPLEFT", easyContainer, "TOPLEFT", 225, -104)
+    optAtkCb:SetPoint("TOPLEFT", easyContainer, "TOPLEFT", 225, -108)
 
-    local optPetCb = CreateCheckbox(easyContainer, "宠物攻击 (/petattack)", "猎人/术士常用，顺手派宠物攻击当前目标",
+    local optPetCb = CreateCheckbox(easyContainer, L.CB_OPT_PET, L.CB_OPT_PET_TIP,
         function()
             local slot = KM.SlotById[selectedSlotId]
             return slot and KM:GetSlotDraft(slot).options.petattack or false
@@ -903,15 +855,15 @@ local function BuildMainUI()
             if slot then KM:GetSlotDraft(slot).options.petattack = val; KM:RefreshEditorPanel() end
         end
     )
-    optPetCb:SetPoint("TOPLEFT", easyContainer, "TOPLEFT", 450, -104)
+    optPetCb:SetPoint("TOPLEFT", easyContainer, "TOPLEFT", 450, -108)
 
-    -- B. 高级源码容器（支持 /castsequence、/petattack、!自动射击 等任意进阶宏）
+    -- B. Source Mode Container
     local sourceContainer = CreateFrame("Frame", nil, edPanel)
     sourceContainer:SetPoint("TOPLEFT", edPanel, "TOPLEFT", 10, -62)
     sourceContainer:SetPoint("BOTTOMRIGHT", edPanel, "BOTTOMRIGHT", -10, 38)
     sourceContainer:Hide()
 
-    local srcBg = CreatePanel(sourceContainer, 696, 102, 0.92)
+    local srcBg = CreatePanel(sourceContainer, 696, 128, 0.92)
     srcBg:SetPoint("TOPLEFT", sourceContainer, "TOPLEFT", 0, 0)
     srcBg:EnableMouse(true)
 
@@ -923,7 +875,7 @@ local function BuildMainUI()
     sourceEdit:SetMultiLine(true)
     sourceEdit:SetFontObject("ChatFontNormal")
     sourceEdit:SetWidth(650)
-    sourceEdit:SetHeight(90)
+    sourceEdit:SetHeight(116)
     sourceEdit:SetAutoFocus(false)
     sourceEdit:SetMaxLetters(255)
     sourceEdit:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
@@ -935,18 +887,18 @@ local function BuildMainUI()
         sourceEdit:SetFocus()
     end)
 
-    local tplMenuBtn = CreateActionButton(sourceContainer, "选择场景模板 v", 124, 22)
+    local tplMenuBtn = CreateActionButton(sourceContainer, L.BTN_SCENARIO_MENU, 134, 22)
     tplMenuBtn:SetPoint("TOPLEFT", srcBg, "BOTTOMLEFT", 0, -6)
     tplMenuBtn:SetScript("OnClick", function(self)
         local slot = KM.SlotById[selectedSlotId]
         ShowScenarioMenu(self, slot, function(body, info)
             sourceEdit:SetText(body)
             sourceEdit:SetFocus()
-            SetStatus(true, "已套用「" .. info.title .. "」模板，把技能名改掉后点保存即可。")
+            SetStatus(true, string.format(L.MSG_TPL_APPLIED, info.title))
         end)
     end)
 
-    local tplShowBtn = CreateActionButton(sourceContainer, "+ #showtooltip", 104, 22, function()
+    local tplShowBtn = CreateActionButton(sourceContainer, L.BTN_ADD_SHOW, 108, 22, function()
         local txt = sourceEdit:GetText() or ""
         if not txt:find("^#showtooltip") then
             sourceEdit:SetText("#showtooltip\n" .. txt)
@@ -956,10 +908,9 @@ local function BuildMainUI()
 
     local tplHint = sourceContainer:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     tplHint:SetPoint("LEFT", tplShowBtn, "RIGHT", 10, 0)
-    tplHint:SetText("|cff94a3b8缺省为空白基础模板；选场景后直接改技能名（支持法术书 Shift+点击贴入）|r")
+    tplHint:SetText(L.TPL_HINT)
 
-    -- 底部保存按钮（默认使用问号图标，确保按住 mod 实时切换 CD 图标）
-    local saveMacroBtn = CreateActionButton(edPanel, "保存并放到动作条（问号图标）", 210, 26, function()
+    local saveMacroBtn = CreateActionButton(edPanel, L.BTN_SAVE_MACRO, 214, 26, function()
         local slot = KM.SlotById[selectedSlotId]
         if not slot then return end
         local draft = KM:GetSlotDraft(slot)
@@ -982,7 +933,6 @@ local function BuildMainUI()
     previewNote:SetPoint("RIGHT", saveMacroBtn, "LEFT", -10, 0)
     previewNote:SetJustifyH("LEFT")
 
-    -- 内部句柄挂载，供刷新函数调用
     f.widgets = {
         tab1 = tab1,
         tab2 = tab2,
@@ -1033,13 +983,13 @@ function KM:UpdateByteCounter()
 
     local len = #body
     local color = (len > self.MAX_MACRO_CHARS) and "|cfff87171" or ((len > 220) and "|cfffacc15" or "|cff94a3b8")
-    w.charCountFs:SetText(string.format("%s字数：%d / %d 字节|r", color, len, self.MAX_MACRO_CHARS))
+    w.charCountFs:SetText(string.format(L.BYTE_COUNT_FMT, color, len, self.MAX_MACRO_CHARS))
 
     if editorMode == "easy" then
         local oneLine = KM:TruncateUTF8(body:gsub("\n", " | "), 68, "...")
-        w.previewNote:SetText("|cff94a3b8预览：|r" .. oneLine)
+        w.previewNote:SetText(L.PREVIEW_PREFIX .. oneLine)
     else
-        w.previewNote:SetText("|cff94a3b8提示：自由编写任意宏命令，保存时自动设为问号图标并同步到动作条。|r")
+        w.previewNote:SetText(L.SOURCE_HINT)
     end
 end
 
@@ -1088,14 +1038,14 @@ function KM:RefreshEditorPanel()
     local insp = self:InspectActionSlot(slot)
     local draft = self:GetSlotDraft(slot)
 
-    local curDesc = "（空）"
+    local curDesc = L.CUR_EMPTY
     if insp.actionType == "macro" then
-        curDesc = string.format("当前宏：%s（%s）", insp.name or "未命名", insp.isPerChar and "角色宏" or "通用宏")
+        curDesc = string.format(L.CUR_MACRO_FMT, insp.name or L.UNNAMED, insp.isPerChar and L.SCOPE_CHAR_SHORT or L.SCOPE_GLOBAL_SHORT)
     elseif insp.actionType == "spell" or insp.actionType == "item" then
-        curDesc = "当前放置：" .. (insp.name or insp.actionType)
+        curDesc = string.format(L.CUR_PLACED_FMT, insp.name or insp.actionType)
     end
 
-    w.edHeader:SetText(string.format("|cff38bdf8%s · 格%d  [%s]|r  %s", bar.label, slot.col, self:FormatKeyDisplay(keyName), curDesc))
+    w.edHeader:SetText(string.format("|cff38bdf8%s · #%d  [%s]|r  %s", bar.label, slot.col, self:FormatKeyDisplay(keyName), curDesc))
 
     w.easyModeBtn:SetEnabled(editorMode ~= "easy")
     w.sourceModeBtn:SetEnabled(editorMode ~= "source")
@@ -1113,7 +1063,7 @@ function KM:RefreshEditorPanel()
 
             if locked then
                 dw.icon:SetTexture("Interface\\Icons\\INV_Misc_Spyglass_03")
-                dw.name:SetText("|cff4ade80视角缩放占用|r")
+                dw.name:SetText(L.LOCKED_CAMERA)
                 dw.rankCb:Hide()
                 dw.moCb:Hide()
             else
@@ -1125,7 +1075,7 @@ function KM:RefreshEditorPanel()
                     dw.name:SetText(entry.name .. suffix)
                 else
                     dw.icon:SetTexture(nil)
-                    dw.name:SetText("|cff64748b拖入技能/物品|r")
+                    dw.name:SetText(L.DROP_PLACEHOLDER)
                 end
                 dw.rankCb:Refresh()
                 dw.moCb:Refresh()
@@ -1150,19 +1100,14 @@ function KM:RefreshUI()
 
     local w = mainFrame.widgets
     local numGlobal, numPerChar, maxGlobal, maxChar = self:GetMacroCounts()
-    w.quotaText:SetText(string.format("|cff94a3b8角色宏：%d/%d   通用宏：%d/%d|r", numPerChar, maxChar, numGlobal, maxGlobal))
+    w.quotaText:SetText(string.format(L.QUOTA_FMT, numPerChar, maxChar, numGlobal, maxGlobal))
 
     w.tab1:SetShown(currentTab == 1)
     w.tab2:SetShown(currentTab == 2)
     w.tab1Btn:SetEnabled(currentTab ~= 1)
     w.tab2Btn:SetEnabled(currentTab ~= 2)
 
-    -- Tab 1 刷新
-    if self:HasBindingsBackup() then
-        w.backupBadge:SetText("|cff4ade80已备份原始键位与布局，随时可还原|r")
-    else
-        w.backupBadge:SetText("|cfffacc15尚未备份（首次应用时自动备份）|r")
-    end
+    w.backupBadge:SetText(self:HasBindingsBackup() and L.BACKUP_READY or L.BACKUP_NONE)
 
     local cols = self:GetSetting("columns") or 6
     w.col6Btn:SetEnabled(cols ~= 6)
@@ -1171,25 +1116,21 @@ function KM:RefreshUI()
 
     local sidePref = self:GetSetting("mouseBackKey") or "AUTO"
     local resolvedSide = self:ResolveMouseBackKey()
-    local modeTag = (sidePref == "AUTO") and "自动避让" or "手动指定"
-    w.sideLabel:SetText(string.format("条 4 第 1 格鼠标侧键：|cff38bdf8%s|r（%s）", resolvedSide, modeTag))
+    local modeTag = (sidePref == "AUTO") and L.SIDE_MODE_AUTO or L.SIDE_MODE_MANUAL
+    w.sideLabel:SetText(string.format(L.LBL_SIDE_FMT, resolvedSide, modeTag))
 
     for _, cb in ipairs(w.checkboxes) do
         cb:Refresh()
     end
 
     local conflicts = self:InspectBindingConflicts()
-    local sDesc = self:GetSetting("keepSBackpedal") and "S 保留后退" or "S 解放为技能宏格"
-    local rDesc = self:GetSetting("keepRightSlots") and "保留 12 格（右侧供鼠标点击）" or string.format("仅显示 %d 列精简矩阵", cols)
+    local sDesc = self:GetSetting("keepSBackpedal") and L.SUMMARY_S_BACK or L.SUMMARY_S_MACRO
+    local rDesc = self:GetSetting("keepRightSlots") and L.SUMMARY_RIGHT_12 or string.format(L.SUMMARY_RIGHT_COMPACT, cols)
     w.infoBody:SetText(string.format(
-        "• 第 1 行：~  1  2  3  4  5%s\n" ..
-        "• 第 2 行：滚轮↑（Tab保留切目标） Q  [W前进]  E  R  T%s\n" ..
-        "• 第 3 行：滚轮↓  [A左平移]  %s  [D右平移]  F  G%s\n" ..
-        "• 第 4 行：%s  Z  X  C  V  B%s   |   视角缩放：Ctrl + 滚轮↑/↓\n" ..
-        "• 当前模式：%s  |  %s  |  检测到待处理冲突键：%d 项",
+        L.SUMMARY_FMT,
         cols == 7 and "  6" or "",
         cols == 7 and "  Y" or "",
-        self:GetSetting("keepSBackpedal") and "[S后退]" or "S",
+        self:GetSetting("keepSBackpedal") and "[S]" or "S",
         cols == 7 and "  H" or "",
         resolvedSide,
         cols == 7 and "  N" or "",
@@ -1198,28 +1139,27 @@ function KM:RefreshUI()
         #conflicts
     ))
 
-    -- Tab 2 键盘矩阵刷新
     for _, slot in ipairs(self.MATRIX) do
         local sbtn = w.slotButtons[slot.id]
         if sbtn then
             local active = self:IsSlotActive(slot)
             local kind = self:GetEffectiveSlotKind(slot)
             local keyName = self:GetSlotKey(slot)
-            local label = (slot.id == "MBACK") and "侧退" or self:FormatKeyDisplay(keyName)
+            local label = (slot.id == "MBACK") and L.KEY_MBACK or self:FormatKeyDisplay(keyName)
             local insp = self:InspectActionSlot(slot)
 
             sbtn.keyText:SetText(label)
 
             if kind == "move" then
                 sbtn.iconTex:SetTexture(nil)
-                sbtn.subText:SetText("|cff94a3b8" .. (slot.moveLabel or "移动") .. "|r")
+                sbtn.subText:SetText("|cff94a3b8" .. (slot.moveLabel or "") .. "|r")
                 if sbtn.SetBackdropColor then
                     sbtn:SetBackdropColor(0.14, 0.16, 0.20, 0.65)
                     sbtn:SetBackdropBorderColor(0.24, 0.28, 0.34, 0.8)
                 end
             elseif not active then
                 sbtn.iconTex:SetTexture(nil)
-                sbtn.subText:SetText("|cff64748b未开启|r")
+                sbtn.subText:SetText("|cff64748b" .. L.SLOT_DISABLED .. "|r")
                 if sbtn.SetBackdropColor then
                     sbtn:SetBackdropColor(0.09, 0.11, 0.15, 0.45)
                     sbtn:SetBackdropBorderColor(0.20, 0.24, 0.30, 0.5)
@@ -1227,12 +1167,12 @@ function KM:RefreshUI()
             else
                 sbtn.iconTex:SetTexture(insp.icon or QUESTION_ICON_TEXTURE)
                 if insp.actionType == "macro" then
-                    local tag = insp.isPerChar and "|cff38bdf8角色宏|r" or "|cff4ade80通用宏|r"
+                    local tag = insp.isPerChar and ("|cff38bdf8" .. L.SCOPE_CHAR_SHORT .. "|r") or ("|cff4ade80" .. L.SCOPE_GLOBAL_SHORT .. "|r")
                     sbtn.subText:SetText(tag)
                 elseif insp.actionType == "spell" or insp.actionType == "item" then
-                    sbtn.subText:SetText("|cfffacc15" .. KM:TruncateUTF8(insp.name or "已放置", 9) .. "|r")
+                    sbtn.subText:SetText("|cfffacc15" .. KM:TruncateUTF8(insp.name or L.SLOT_PLACED, 9) .. "|r")
                 else
-                    sbtn.subText:SetText("|cff64748b空位|r")
+                    sbtn.subText:SetText("|cff64748b" .. L.SLOT_EMPTY .. "|r")
                 end
 
                 if sbtn.SetBackdropColor then

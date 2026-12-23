@@ -1,11 +1,21 @@
 ## Interface: 16001, 120001, 120000, 110207, 110205
-## Title: KeyMatrix - 键盘镜像动作条
-## Notes: 4行物理键盘镜像动作条布局、无冲突键位预设、一键无损还原与可视化[mod]宏助手（适配魔兽世界无限服及现代编辑模式客户端）
-## Author: Bennett
-## Version: 1.0.0
+## Title: KeyMatrix
+## Title-zhCN: KeyMatrix - 键盘镜像动作条
+## Title-zhTW: KeyMatrix - 鍵盤鏡像快捷列
+## Notes: 4-row keyboard-mirrored Edit Mode action bars, conflict-free [mod] keybinds, 3D W/A/D keycaps & 10 macro templates.
+## Notes-zhCN: 4行物理键盘镜像动作条布局、无冲突键位预设、3D W/A/D 键帽、10大宏模板与一键无损还原（适配无限服与现代编辑模式客户端）
+## Notes-zhTW: 4行物理鍵盤鏡像快捷列排版、無衝突快捷鍵預設、3D W/A/D 鍵帽與10大巨集範本
+## Author: LoveYouMoreThanCode
+## Version: @project-version@
+## IconTexture: Interface\Icons\INV_Misc_Key_14
+## X-License: MIT
+## X-Category: Action Bars
+## X-Website: https://github.com/LoveYouMoreThanCode/KeyMatrix
+## X-Curse-Project-ID:
 ## SavedVariables: KeyMatrixDB
 ## SavedVariablesPerCharacter: KeyMatrixCharDB
 
+Locales.lua
 Config.lua
 Bindings.lua
 Layout.lua

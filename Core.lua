@@ -1,6 +1,6 @@
 local addonName, KM = ...
+local L = KM.L
 
--- 注册斜杠命令 /km 与 /keymatrix
 local function RegisterSlashCommands()
     SLASH_KEYMATRIX1 = "/km"
     SLASH_KEYMATRIX2 = "/keymatrix"
@@ -11,8 +11,8 @@ local function RegisterSlashCommands()
         elseif cmd == "macros" or cmd == "macro" or cmd == "m" then
             KM:ShowUI(2)
         elseif cmd == "apply" then
-            local okL, msgL = KM:ApplyLayout()
-            local okB, msgB = KM:ApplyBindings()
+            local _, msgL = KM:ApplyLayout()
+            local _, msgB = KM:ApplyBindings()
             KM:Print(msgL)
             KM:Print(msgB)
         elseif cmd == "layout" then
@@ -27,16 +27,15 @@ local function RegisterSlashCommands()
             KM:Print(msgB)
             KM:Print(msgL)
         else
-            KM:Print("可用命令：")
-            KM:Print("  /km         - 打开主界面（布局与键位设置）")
-            KM:Print("  /km macros  - 直接打开 4 行键盘宏助手")
-            KM:Print("  /km apply   - 一键应用 4 行布局与无冲突键位（首次自动备份）")
-            KM:Print("  /km restore - 一键无损还原原始键位与编辑模式布局")
+            KM:Print(L.HELP_HEADER)
+            KM:Print(L.HELP_KM)
+            KM:Print(L.HELP_MACROS)
+            KM:Print(L.HELP_APPLY)
+            KM:Print(L.HELP_RESTORE)
         end
     end
 end
 
--- 事件分发器
 if CreateFrame then
     local eventFrame = CreateFrame("Frame", "KeyMatrixEventFrame")
     eventFrame:RegisterEvent("ADDON_LOADED")
@@ -58,7 +57,7 @@ if CreateFrame then
             KM:InitNativeMacroHelper()
             if not KM._welcomed then
                 KM._welcomed = true
-                KM:Print("已加载 v" .. KM.Version .. "，输入 |cff38bdf8/km|r 或点击小地图图标打开面板。")
+                KM:Print(string.format(L.WELCOME, KM.Version))
             end
         elseif event == "UPDATE_BINDINGS" then
             KM:RefreshKeyLabels()
