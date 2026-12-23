@@ -171,7 +171,7 @@ local function BuildMainUI()
         return mainFrame
     end
 
-    local f = CreatePanel(UIParent, 740, 560, 0.96, "KeyMatrixMainFrame")
+    local f = CreatePanel(UIParent, 740, 586, 0.96, "KeyMatrixMainFrame")
     f:SetPoint("CENTER", UIParent, "CENTER", 0, 20)
     f:SetFrameStrata("DIALOG")
     f:SetMovable(true)
@@ -286,7 +286,7 @@ local function BuildMainUI()
     backupBadge:SetPoint("TOPRIGHT", actionCard, "TOPRIGHT", -12, -12)
 
     -- 设置项卡片
-    local optCard = CreatePanel(tab1, 716, 250, 0.85)
+    local optCard = CreatePanel(tab1, 716, 272, 0.85)
     optCard:SetPoint("TOPLEFT", actionCard, "BOTTOMLEFT", 0, -10)
 
     local optTitle = optCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -410,8 +410,13 @@ local function BuildMainUI()
         },
         {
             key = "shortenKeyLabels",
-            label = "美化动作条快捷键角标（清晰显示 滚↑ / 滚↓ / 侧退 及 W/A/D 淡色锚点）",
+            label = "美化动作条快捷键角标（清晰显示 滚↑ / 滚↓ / 侧退）",
             tip = "仅改纯视觉文本，零战斗污染（Taint）。",
+        },
+        {
+            key = "showMoveKeycaps",
+            label = "W / A / D 显示 3D 实体键帽外观（定位更醒目，且不占用任何宏位）",
+            tip = "在 W / A / D 空位上绘制立体键盘键帽，若手动拖入技能/宏会自动隐藏避让，零 Taint。",
         },
     }
 
@@ -420,7 +425,7 @@ local function BuildMainUI()
             function() return KM:GetSetting(def.key) end,
             function(val)
                 KM:SetSetting(def.key, val)
-                if def.key == "shortenKeyLabels" then
+                if def.key == "shortenKeyLabels" or def.key == "showMoveKeycaps" then
                     KM:RefreshKeyLabels()
                 end
             end
@@ -430,7 +435,7 @@ local function BuildMainUI()
     end
 
     -- 键位预览与规则说明区
-    local infoCard = CreatePanel(tab1, 716, 108, 0.78)
+    local infoCard = CreatePanel(tab1, 716, 102, 0.78)
     infoCard:SetPoint("TOPLEFT", optCard, "BOTTOMLEFT", 0, -10)
 
     local infoTitle = infoCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")

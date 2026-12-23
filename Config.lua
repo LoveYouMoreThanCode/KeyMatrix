@@ -122,6 +122,7 @@ KM.DEFAULTS = {
     disableAltSelfCast = true, -- 清空默认 Alt 自我施法，避免与 [mod:alt] 冲突
     migrateSystemKeys = false, -- 默认只安全解绑，勾选后自动迁移 B/C/R/V/Alt+Z
     shortenKeyLabels = true, -- 将动作条角标简写为 滚↑ / 滚↓ / 侧退
+    showMoveKeycaps = true, -- 在 W / A / D 移动锚点格绘制纯视觉 3D 机械键帽（不占用任何宏位）
     baseOffsetY = 24, -- 底部第 4 行距屏幕底边的像素偏移
     verticalGap = 2, -- 4 行之间的额外像素间距
     minimapAngle = 215, -- 小地图按钮角度
