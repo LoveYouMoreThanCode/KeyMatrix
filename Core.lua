@@ -49,10 +49,13 @@ if CreateFrame then
         if event == "ADDON_LOADED" and arg1 == addonName then
             KM:InitDB()
             RegisterSlashCommands()
+        elseif event == "ADDON_LOADED" and arg1 == "Blizzard_MacroUI" then
+            KM:InitNativeMacroHelper()
         elseif event == "PLAYER_ENTERING_WORLD" then
             KM:InitDB()
             KM:InitMinimapButton()
             KM:InitKeyLabelHooks()
+            KM:InitNativeMacroHelper()
             if not KM._welcomed then
                 KM._welcomed = true
                 KM:Print("已加载 v" .. KM.Version .. "，输入 |cff38bdf8/km|r 或点击小地图图标打开面板。")

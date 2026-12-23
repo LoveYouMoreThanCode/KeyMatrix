@@ -14,6 +14,110 @@ local function Trim(s)
     return s:match("^%s*(.-)%s*$") or ""
 end
 
+KM.MACRO_SCENARIOS = {
+    {
+        id = "blank",
+        title = "空白基础（默认）",
+        tip = "干净打底，不带等级后缀（升级自动施放最高级）",
+        build = function()
+            return "#showtooltip\n/cast 技能"
+        end,
+    },
+    {
+        id = "multi_mod",
+        title = "1. 一格多技能（mod分流）",
+        tip = "按住 Shift/Ctrl/Alt 切换不同技能，滚轮格自动省略 Ctrl",
+        build = function(slot)
+            if slot and slot.kind == "wheel" then
+                return "#showtooltip\n/cast [mod:shift] 技能2\n/cast [mod:alt] 技能3\n/cast [nomod] 技能1"
+            end
+            return "#showtooltip\n/cast [mod:shift] 技能2\n/cast [mod:ctrl] 技能3\n/cast [mod:alt] 技能4\n/cast [nomod] 技能1"
+        end,
+    },
+    {
+        id = "rank_combo",
+        title = "2. 高低等级组合",
+        tip = "默认最高级，按住 Shift 放 1 级减速或低级省蓝",
+        build = function()
+            return "#showtooltip\n/cast [mod:shift] 技能(等级 1)\n/cast [nomod] 技能"
+        end,
+    },
+    {
+        id = "harm_help",
+        title = "3. 敌我一键",
+        tip = "类似魔兽争霸死亡缠绕：对怪伤害、对队友治疗或辅助",
+        build = function()
+            return "#showtooltip\n/cast [harm] 敌方技能; [help] 友方技能"
+        end,
+    },
+    {
+        id = "mouseover",
+        title = "4. 鼠标指向施法（免选中）",
+        tip = "鼠标悬停血条或头像直接施法，不切换当前目标",
+        build = function()
+            return "#showtooltip\n/cast [@mouseover,exists,nodead][] 技能"
+        end,
+    },
+    {
+        id = "cursor",
+        title = "5. 鼠标位置瞬放（免绿圈）",
+        tip = "直接对鼠标所在地面释放：照明弹、暴风雪、炸弹、大跳",
+        build = function()
+            return "#showtooltip\n/cast [@cursor] 技能"
+        end,
+    },
+    {
+        id = "anti_toggle",
+        title = "6. 防连按误关（null锁）",
+        tip = "防止强击光环等开关技 3 秒内连按关掉，锁死图标不闪问号",
+        build = function()
+            return "#showtooltip 技能\n/castsequence reset=3 技能, null"
+        end,
+    },
+    {
+        id = "nochannel",
+        title = "7. 防打断引导（狂按不断条）",
+        tip = "引导读条期间狂按不打断自己：治疗宠物、暴风雪、唤醒、吸取",
+        build = function()
+            return "#showtooltip\n/cast [nochanneling] 技能"
+        end,
+    },
+    {
+        id = "sequence",
+        title = "8. 顺序释放连招",
+        tip = "按顺序打出固定起手连招，切目标或脱战后自动重置",
+        build = function()
+            return "#showtooltip\n/castsequence reset=target/combat 技能1, 技能2, 技能3"
+        end,
+    },
+    {
+        id = "burst",
+        title = "9. 一键爆发（绑双饰品）",
+        tip = "开启核心爆发大招的同时自动触发上下两个主动饰品（13/14槽）",
+        build = function()
+            return "#showtooltip 爆发技能\n/use 13\n/use 14\n/cast 爆发技能"
+        end,
+    },
+    {
+        id = "stopcast",
+        title = "10. 秒断施法（打断/保命）",
+        tip = "立刻停手当前读条，瞬间释放打断技或保命技",
+        build = function()
+            return "#showtooltip 技能\n/stopcasting\n/cast [@mouseover,harm,nodead][] 技能"
+        end,
+    },
+}
+
+KM.MacroScenarioById = {}
+for _, sc in ipairs(KM.MACRO_SCENARIOS) do
+    KM.MacroScenarioById[sc.id] = sc
+end
+
+function KM:GetScenarioTemplate(scenarioId, slot)
+    local sc = self.MacroScenarioById[scenarioId] or self.MACRO_SCENARIOS[1]
+    return sc.build(slot), sc
+end
+
 function KM:GetMacroCounts()
     local numGlobal, numPerChar = 0, 0
     if GetNumMacros then

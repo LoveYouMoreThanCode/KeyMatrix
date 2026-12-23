@@ -3,6 +3,8 @@ local _, KM = ...
 local QUESTION_ICON_TEXTURE = 134400
 local mainFrame = nil
 local minimapBtn = nil
+local scenarioMenu = nil
+local nativeMacroBtn = nil
 local currentTab = 1
 local selectedSlotId = "Q"
 local editorMode = "easy" -- "easy" | "source"
@@ -78,6 +80,168 @@ local function CreateCheckbox(parent, label, tooltip, getFn, setFn)
         self:SetChecked(getFn() and true or false)
     end
     return cb
+end
+
+-- 轻量无污染场景模板弹窗菜单（不依赖 UIDropDownMenu，零 Taint，/km 与原生 /m 共用）
+local function HideScenarioMenu()
+    if scenarioMenu then
+        scenarioMenu:Hide()
+    end
+end
+
+local function ShowScenarioMenu(anchorBtn, slot, onSelect, openToRight)
+    if not CreateFrame or not UIParent then
+        return
+    end
+    if not scenarioMenu then
+        local count = #KM.MACRO_SCENARIOS
+        local itemH = 24
+        local menu = CreatePanel(UIParent, 244, count * itemH + 12, 0.98)
+        menu:SetFrameStrata("TOOLTIP")
+        menu:SetClampedToScreen(true)
+        menu:EnableMouse(true)
+        menu:Hide()
+        menu.rows = {}
+
+        for i, sc in ipairs(KM.MACRO_SCENARIOS) do
+            local row = CreateFrame("Button", nil, menu, BackdropTemplateMixin and "BackdropTemplate" or nil)
+            row:SetSize(232, itemH - 2)
+            row:SetPoint("TOPLEFT", menu, "TOPLEFT", 6, -6 - (i - 1) * itemH)
+            if row.SetBackdrop then
+                row:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8" })
+                row:SetBackdropColor(0, 0, 0, 0)
+            end
+
+            local fs = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            fs:SetPoint("LEFT", row, "LEFT", 8, 0)
+            fs:SetPoint("RIGHT", row, "RIGHT", -8, 0)
+            fs:SetJustifyH("LEFT")
+            fs:SetText(sc.title)
+            row.label = fs
+            row.scenario = sc
+
+            row:SetScript("OnEnter", function(self)
+                if self.SetBackdropColor then
+                    self:SetBackdropColor(0.16, 0.30, 0.48, 0.90)
+                end
+                if GameTooltip then
+                    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                    GameTooltip:SetText(sc.title, 0.22, 0.74, 0.97)
+                    GameTooltip:AddLine(sc.tip, 0.9, 0.92, 0.95, true)
+                    GameTooltip:Show()
+                end
+            end)
+            row:SetScript("OnLeave", function(self)
+                if self.SetBackdropColor then
+                    self:SetBackdropColor(0, 0, 0, 0)
+                end
+                if GameTooltip then
+                    GameTooltip:Hide()
+                end
+            end)
+            row:SetScript("OnClick", function()
+                local cb = menu._onSelect
+                local targetSlot = menu._slot
+                menu:Hide()
+                if cb then
+                    local body, info = KM:GetScenarioTemplate(sc.id, targetSlot)
+                    cb(body, info)
+                end
+            end)
+            table.insert(menu.rows, row)
+        end
+        scenarioMenu = menu
+    end
+
+    if scenarioMenu:IsShown() and scenarioMenu._anchor == anchorBtn then
+        scenarioMenu:Hide()
+        return
+    end
+
+    scenarioMenu._anchor = anchorBtn
+    scenarioMenu._slot = slot
+    scenarioMenu._onSelect = onSelect
+    scenarioMenu:ClearAllPoints()
+    if openToRight then
+        scenarioMenu:SetPoint("TOPLEFT", anchorBtn, "TOPRIGHT", 6, 0)
+    else
+        scenarioMenu:SetPoint("BOTTOMLEFT", anchorBtn, "TOPLEFT", 0, 4)
+    end
+    scenarioMenu:Show()
+end
+
+-- 读取原生 /m 宏窗口当前选中的宏索引（兼容现代与经典客户端）
+local function GetSelectedNativeMacroIndex()
+    if not MacroFrame then
+        return nil
+    end
+    if type(MacroFrame.selectedMacro) == "number" then
+        return MacroFrame.selectedMacro
+    end
+    if MacroFrame.GetSelectedIndex then
+        local ok, idx = pcall(MacroFrame.GetSelectedIndex, MacroFrame)
+        if ok and type(idx) == "number" then
+            return idx
+        end
+    end
+    return nil
+end
+
+-- 联动暴雪原生 /m 宏编辑窗口：挂入清爽的「KM 模板 ▾」按钮，一键填入模板并切问号图标
+function KM:InitNativeMacroHelper()
+    if nativeMacroBtn or not MacroFrame or not CreateFrame then
+        return
+    end
+
+    local btn = CreateActionButton(MacroFrame, "KM 模板 v", 86, 22)
+    if MacroFrameTextBackground then
+        btn:SetPoint("BOTTOMRIGHT", MacroFrameTextBackground, "TOPRIGHT", 0, 4)
+    else
+        btn:SetPoint("TOPRIGHT", MacroFrame, "TOPRIGHT", -32, -32)
+    end
+    btn:SetFrameLevel(MacroFrame:GetFrameLevel() + 10)
+
+    btn:SetScript("OnEnter", function(self)
+        if GameTooltip then
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            GameTooltip:SetText("KeyMatrix 宏场景模板", 0.22, 0.74, 0.97)
+            GameTooltip:AddLine("选择常见场景一键填充模板并设为问号图标，直接替换技能名即可。", 0.9, 0.92, 0.95, true)
+            GameTooltip:Show()
+        end
+    end)
+    btn:SetScript("OnLeave", function()
+        if GameTooltip then
+            GameTooltip:Hide()
+        end
+    end)
+
+    btn:SetScript("OnClick", function(self)
+        ShowScenarioMenu(self, nil, function(body, info)
+            if MacroFrameText and MacroFrameText.SetText then
+                MacroFrameText:SetText(body)
+                if MacroFrameText.SetFocus then
+                    MacroFrameText:SetFocus()
+                end
+            end
+            local idx = GetSelectedNativeMacroIndex()
+            if idx and EditMacro and not (InCombatLockdown and InCombatLockdown()) then
+                local mName = GetMacroInfo and GetMacroInfo(idx)
+                pcall(EditMacro, idx, mName, "INV_MISC_QUESTIONMARK", body)
+                if type(MacroFrame_Update) == "function" then
+                    pcall(MacroFrame_Update)
+                end
+                KM:Print("已在原生宏窗口套用「" .. info.title .. "」模板（问号图标）。")
+            else
+                KM:Print("已填入「" .. info.title .. "」模板，请选中或新建宏后保存。")
+            end
+        end, true)
+    end)
+
+    if MacroFrame.HookScript then
+        MacroFrame:HookScript("OnHide", HideScenarioMenu)
+    end
+
+    nativeMacroBtn = btn
 end
 
 -- =========================================================
@@ -179,6 +343,7 @@ local function BuildMainUI()
     f:RegisterForDrag("LeftButton")
     f:SetScript("OnDragStart", f.StartMoving)
     f:SetScript("OnDragStop", f.StopMovingOrSizing)
+    f:SetScript("OnHide", HideScenarioMenu)
     f:Hide()
 
     if UISpecialFrames then
@@ -770,23 +935,28 @@ local function BuildMainUI()
         sourceEdit:SetFocus()
     end)
 
-    local tplShowBtn = CreateActionButton(sourceContainer, "+ #showtooltip", 110, 22, function()
+    local tplMenuBtn = CreateActionButton(sourceContainer, "选择场景模板 v", 124, 22)
+    tplMenuBtn:SetPoint("TOPLEFT", srcBg, "BOTTOMLEFT", 0, -6)
+    tplMenuBtn:SetScript("OnClick", function(self)
+        local slot = KM.SlotById[selectedSlotId]
+        ShowScenarioMenu(self, slot, function(body, info)
+            sourceEdit:SetText(body)
+            sourceEdit:SetFocus()
+            SetStatus(true, "已套用「" .. info.title .. "」模板，把技能名改掉后点保存即可。")
+        end)
+    end)
+
+    local tplShowBtn = CreateActionButton(sourceContainer, "+ #showtooltip", 104, 22, function()
         local txt = sourceEdit:GetText() or ""
         if not txt:find("^#showtooltip") then
             sourceEdit:SetText("#showtooltip\n" .. txt)
         end
     end)
-    tplShowBtn:SetPoint("TOPLEFT", srcBg, "BOTTOMLEFT", 0, -6)
+    tplShowBtn:SetPoint("LEFT", tplMenuBtn, "RIGHT", 6, 0)
 
-    local tplSeqBtn = CreateActionButton(sourceContainer, "+ 序列宏模板", 106, 22, function()
-        sourceEdit:SetText("#showtooltip\n/petattack\n/cast !自动射击\n/castsequence reset=target/combat 技能1, 技能2, 技能3")
-    end)
-    tplSeqBtn:SetPoint("LEFT", tplShowBtn, "RIGHT", 6, 0)
-
-    local tplModBtn = CreateActionButton(sourceContainer, "+ mod三合一模板", 122, 22, function()
-        sourceEdit:SetText("#showtooltip\n/cast [mod:shift] 技能B; [mod:ctrl] 技能C; 技能A")
-    end)
-    tplModBtn:SetPoint("LEFT", tplSeqBtn, "RIGHT", 6, 0)
+    local tplHint = sourceContainer:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    tplHint:SetPoint("LEFT", tplShowBtn, "RIGHT", 10, 0)
+    tplHint:SetText("|cff94a3b8缺省为空白基础模板；选场景后直接改技能名（支持法术书 Shift+点击贴入）|r")
 
     -- 底部保存按钮（默认使用问号图标，确保按住 mod 实时切换 CD 图标）
     local saveMacroBtn = CreateActionButton(edPanel, "保存并放到动作条（问号图标）", 210, 26, function()
@@ -879,9 +1049,12 @@ function KM:SyncSourceBoxFromEasyIfEmpty()
     if not slot then return end
     local w = mainFrame.widgets
     local cur = w.sourceEdit:GetText() or ""
-    if cur == "" then
+    if cur == "" or cur == "#showtooltip" then
         local draft = self:GetSlotDraft(slot)
         local body = self:BuildMacroBody(draft.entries, draft.options)
+        if body == "#showtooltip" then
+            body = self:GetScenarioTemplate("blank", slot)
+        end
         w.sourceEdit:SetText(body)
     end
 end
@@ -897,6 +1070,9 @@ function KM:LoadSelectedSlotIntoEditor()
         mainFrame.widgets.sourceEdit:SetText(insp.body or "")
     else
         local body = self:BuildMacroBody(draft.entries, draft.options)
+        if body == "#showtooltip" then
+            body = self:GetScenarioTemplate("blank", slot)
+        end
         mainFrame.widgets.sourceEdit:SetText(body)
     end
 end
