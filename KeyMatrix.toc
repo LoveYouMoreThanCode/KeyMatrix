@@ -1,0 +1,15 @@
+## Interface: 16001, 120001, 120000, 110207, 110205
+## Title: KeyMatrix - 键盘镜像动作条
+## Notes: 4行物理键盘镜像动作条布局、无冲突键位预设、一键无损还原与可视化[mod]宏助手（适配魔兽世界无限服及现代编辑模式客户端）
+## Author: Bennett
+## Version: 1.0.0
+## SavedVariables: KeyMatrixDB
+## SavedVariablesPerCharacter: KeyMatrixCharDB
+
+Config.lua
+Bindings.lua
+Layout.lua
+Labels.lua
+Macros.lua
+UI.lua
+Core.lua
